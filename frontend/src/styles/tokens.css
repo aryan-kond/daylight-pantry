@@ -26,7 +26,7 @@
   --color-negative-tint: #fcecec;
 
   /* Typography */
-  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Round At', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-body: 1rem; /* 16px default */
   --text-product-detail: 0.9375rem; /* 15px */
   --text-label: 0.875rem; /* 14px */

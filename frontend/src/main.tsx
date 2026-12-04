@@ -6,6 +6,7 @@ import '@fontsource/source-sans-3/500.css';
 import '@fontsource/source-sans-3/600.css';
 import '@fontsource/source-sans-3/700.css';
 import './styles/global.css';
+import './styles/at-sign.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(
