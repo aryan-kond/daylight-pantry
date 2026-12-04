@@ -1,0 +1,119 @@
+/* The wrapper takes no space of its own: the button sits in the header like before,
+   and the panel lines up with the header capsule, the same way the mobile menu card does */
+.account-menu {
+  display: contents;
+}
+
+.account-menu__trigger {
+  padding: 0;
+  cursor: pointer;
+}
+
+.account-menu__initial {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- The panel ---------- */
+
+.account-menu__panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  left: 0;
+  max-height: calc(100dvh - 120px);
+  padding: var(--space-6);
+  overflow-y: auto;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-overlay);
+  animation: account-menu-in var(--duration-menu) var(--ease-standard);
+}
+
+@keyframes account-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .account-menu__panel {
+    left: auto;
+    width: 380px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-menu__panel {
+    animation: none;
+  }
+}
+
+/* ---------- Sign in and create account, inside the panel ----------
+   The form is the same one as before. Here it loses its own card, and its heading
+   and intro, because the Sign in / Create account switch already says what this is. */
+.account-menu__panel .auth-card {
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.account-menu__panel .auth-card__title,
+.account-menu__panel .auth-card__intro {
+  display: none;
+}
+
+.account-menu__panel .auth-card__fields {
+  margin-top: var(--space-4);
+}
+
+/* ---------- Signed in: name and email ---------- */
+
+.account-menu__profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.account-menu__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: var(--color-primary-tint);
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  font-size: 1.5rem; /* 24px */
+  font-weight: 600;
+}
+
+.account-menu__name {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-primary);
+  font-size: 1.125rem; /* 18px */
+  font-weight: 600;
+}
+
+.account-menu__email {
+  margin: var(--space-1) 0 var(--space-6);
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem; /* 15px */
+  overflow-wrap: anywhere;
+}
+
+.account-menu__signout {
+  width: 100%;
+}

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
-import { Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react';
+import { Menu, Search, ShoppingCart, X } from 'lucide-react';
 import logoFull from '../../assets/logo-full.svg';
 import { selectCartCount, useCartStore } from '../../store/cartStore';
+import AccountMenu from '../AccountMenu/AccountMenu';
 import './Header.css';
 
 const NAV_ITEMS = [
@@ -121,9 +122,7 @@ export default function Header() {
         </form>
 
         <div className="site-header__actions">
-          <Link to="/account" className="site-header__icon-link icon-fill" aria-label="Account">
-            <UserRound size={20} aria-hidden="true" />
-          </Link>
+          <AccountMenu />
           <Link to="/cart" className="site-header__icon-link icon-fill" aria-label={cartLabel}>
             <ShoppingCart size={20} aria-hidden="true" />
             {cartCount > 0 && (
