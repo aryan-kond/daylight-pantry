@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { AlertCircle, Banknote, Check, CreditCard, type LucideIcon } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { PRODUCTS } from '../../data/products';
 import { useCartStore } from '../../store/cartStore';
+import { useOrderStore } from '../../store/orderStore';
 import { PROMO_CODES, getTotals } from '../../utils/cartPricing';
 import {
   EMPTY_VALUES,
@@ -13,7 +14,6 @@ import {
   type FieldName,
   type FormErrors,
   type FormValues,
-  type PaymentMethod,
 } from '../../utils/checkoutValidation';
 import { submitOrder } from '../../utils/mockOrder';
 import CheckoutSummary from '../../components/CheckoutSummary/CheckoutSummary';
@@ -22,23 +22,15 @@ import OrderConfirmation, {
   type CompletedOrder,
 } from '../../components/OrderConfirmation/OrderConfirmation';
 import PageHeading from '../../components/PageHeading/PageHeading';
+import PaymentSection from '../../components/PaymentSection/PaymentSection';
 import Select from '../../components/Select/Select';
 import './CheckoutPage.css';
-
-const PAYMENT_OPTIONS: { value: PaymentMethod; title: string; text: string; Icon: LucideIcon }[] = [
-  {
-    value: 'online',
-    title: 'Pay online',
-    text: 'Pay by UPI, card or net banking.',
-    Icon: CreditCard,
-  },
-  { value: 'cod', title: 'Cash on delivery', text: 'Pay when your order arrives.', Icon: Banknote },
-];
 
 export default function CheckoutPage() {
   const quantities = useCartStore((state) => state.quantities);
   const promoCode = useCartStore((state) => state.promoCode);
   const clearCart = useCartStore((state) => state.clearCart);
+  const addOrder = useOrderStore((state) => state.addOrder);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
@@ -104,19 +96,36 @@ export default function CheckoutPage() {
       return;
     }
 
+    const addressLines = [
+      values.address.trim(),
+      `${values.city.trim()}, ${values.state} ${values.pincode.trim()}`,
+    ];
+
     setCompleted({
       orderNumber: result.orderNumber,
       name: values.name.trim(),
       email: values.email.trim(),
       phone: values.phone.trim(),
-      addressLines: [
-        values.address.trim(),
-        `${values.city.trim()}, ${values.state} ${values.pincode.trim()}`,
-      ],
+      addressLines,
       itemCount,
       total,
       payment: values.payment,
     });
+
+    // Keep the order so it shows up under My orders
+    addOrder({
+      orderNumber: result.orderNumber,
+      placedAt: new Date().toISOString(),
+      items: lines.map(({ product, quantity }) => ({
+        name: product.name,
+        quantity,
+        price: product.price,
+      })),
+      total,
+      payment: values.payment,
+      addressLines,
+    });
+
     clearCart();
     setStatus('idle');
   };
@@ -300,49 +309,10 @@ export default function CheckoutPage() {
           </section>
 
           {/* Payment method: the last card, so it lines up with the bottom of the order summary */}
-          <section
-            className="checkout-card checkout-card--payment"
-            aria-labelledby="checkout-payment-title"
-          >
-            <h2 id="checkout-payment-title" className="checkout-card__title">
-              Payment method
-            </h2>
-            <div
-              className="checkout-pay"
-              role="radiogroup"
-              aria-labelledby="checkout-payment-title"
-            >
-              {PAYMENT_OPTIONS.map(({ value, title, text, Icon }) => {
-                const selected = values.payment === value;
-                return (
-                  <label
-                    key={value}
-                    className={`pay-option ${selected ? 'pay-option--selected' : ''}`}
-                  >
-                    {/* A real radio input, visually hidden, so keyboard and screen readers work */}
-                    <input
-                      type="radio"
-                      name="payment"
-                      value={value}
-                      checked={selected}
-                      onChange={() => setValues({ ...values, payment: value })}
-                      className="pay-option__input"
-                    />
-                    <span className="pay-option__icon">
-                      <Icon size={22} aria-hidden="true" />
-                    </span>
-                    <span className="pay-option__body">
-                      <span className="pay-option__title">{title}</span>
-                      <span className="pay-option__text">{text}</span>
-                    </span>
-                    <span className="pay-option__check" aria-hidden="true">
-                      <Check size={14} strokeWidth={3} />
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </section>
+          <PaymentSection
+            payment={values.payment}
+            onChange={(payment) => setValues({ ...values, payment })}
+          />
         </form>
 
         <CheckoutSummary

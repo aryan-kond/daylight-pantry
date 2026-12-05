@@ -8,18 +8,36 @@
   box-shadow: var(--shadow-card);
 }
 
-/* Switch between Sign in and Create account: the chosen side has a soft orange tint */
+/* ---------- Switch between Sign in and Create account ----------
+   A black pill slides from one side to the other, and the labels change colour with it. */
 .auth-card__switch {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
   padding: 4px;
   background: var(--color-surface-soft);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
 }
 
+.auth-card__switch-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: var(--color-text-primary);
+  border-radius: var(--radius-pill);
+  transition: transform var(--duration-drawer) var(--ease-standard);
+}
+
+.auth-card__switch[data-mode='create'] .auth-card__switch-indicator {
+  transform: translateX(100%);
+}
+
 .auth-card__switch-button {
+  position: relative;
+  z-index: 1;
   height: 40px;
   background: none;
   border: 0;
@@ -27,18 +45,29 @@
   color: var(--color-text-secondary);
   font-size: 0.9375rem; /* 15px */
   font-weight: 600;
-  transition:
-    background-color var(--duration-state) var(--ease-standard),
-    color var(--duration-state) var(--ease-standard);
+  cursor: pointer;
+  transition: color var(--duration-drawer) var(--ease-standard);
 }
 
-.auth-card__switch-button:hover {
+.auth-card__switch-button[aria-pressed='false']:hover {
   color: var(--color-text-primary);
 }
 
 .auth-card__switch-button[aria-pressed='true'] {
-  background: var(--color-primary-tint);
-  color: var(--color-text-primary);
+  color: #ffffff;
+}
+
+.auth-card__switch-button:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card__switch-indicator,
+  .auth-card__switch-button,
+  .auth-collapse {
+    transition: none;
+  }
 }
 
 .auth-card__title {
@@ -54,15 +83,45 @@
   font-size: 0.9375rem; /* 15px */
 }
 
+/* ---------- Fields ---------- */
+
 .auth-card__fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: var(--space-6) 0;
+  margin-top: var(--space-6);
+}
+
+.auth-card__field {
+  margin-bottom: var(--space-4);
+}
+
+/* Smooth open and close for the Name field and the password hint */
+.auth-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-drawer) var(--ease-standard),
+    opacity var(--duration-state) var(--ease-standard);
+}
+
+.auth-collapse--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.auth-collapse__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.auth-card__hint {
+  margin: var(--space-1) 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px */
 }
 
 .auth-card__submit {
   width: 100%;
+  margin-top: var(--space-4);
 }
 
 .auth-card__submit:disabled {
@@ -87,6 +146,7 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .auth-card__demo {
@@ -122,6 +182,7 @@
   border: 0;
   border-radius: 50%;
   color: var(--color-text-secondary);
+  cursor: pointer;
   transform: translateY(-50%);
   transition:
     background-color var(--duration-state) var(--ease-standard),

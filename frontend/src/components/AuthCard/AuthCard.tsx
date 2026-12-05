@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import FormField from '../FormField/FormField';
@@ -44,7 +44,16 @@ function nameFromEmail(email: string): string {
   return local.charAt(0).toUpperCase() + local.slice(1);
 }
 
-/** Sign in and create account in one card, with a switch at the top */
+/** Opens and closes its content smoothly. While closed, the content cannot be reached with the keyboard. */
+function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div className={`auth-collapse ${open ? 'auth-collapse--open' : ''}`} inert={!open}>
+      <div className="auth-collapse__inner">{children}</div>
+    </div>
+  );
+}
+
+/** Sign in and create account in one card, with a sliding switch at the top */
 export default function AuthCard() {
   const signIn = useAuthStore((state) => state.signIn);
 
@@ -108,7 +117,9 @@ export default function AuthCard() {
 
   return (
     <div className="auth-card">
-      <div className="auth-card__switch" role="group" aria-label="Account options">
+      {/* A black pill glides between the two choices */}
+      <div className="auth-card__switch" role="group" aria-label="Account options" data-mode={mode}>
+        <span className="auth-card__switch-indicator" aria-hidden="true" />
         {MODES.map(({ value, label }) => (
           <button
             key={value}
@@ -131,8 +142,8 @@ export default function AuthCard() {
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="auth-card__fields">
-          {isCreate && (
-            <FormField id="auth-name" label="Name" error={errors.name}>
+          <Collapse open={isCreate}>
+            <FormField id="auth-name" label="Name" error={errors.name} className="auth-card__field">
               {(control) => (
                 <input
                   {...control}
@@ -143,9 +154,14 @@ export default function AuthCard() {
                 />
               )}
             </FormField>
-          )}
+          </Collapse>
 
-          <FormField id="auth-email" label="Email address" error={errors.email}>
+          <FormField
+            id="auth-email"
+            label="Email address"
+            error={errors.email}
+            className="auth-card__field"
+          >
             {(control) => (
               <input
                 {...control}
@@ -157,12 +173,7 @@ export default function AuthCard() {
             )}
           </FormField>
 
-          <FormField
-            id="auth-password"
-            label="Password"
-            hint={isCreate ? 'At least 8 characters' : undefined}
-            error={errors.password}
-          >
+          <FormField id="auth-password" label="Password" error={errors.password}>
             {(control) => (
               <div className="password-field">
                 <input
@@ -188,6 +199,10 @@ export default function AuthCard() {
               </div>
             )}
           </FormField>
+
+          <Collapse open={isCreate}>
+            <p className="auth-card__hint">At least 8 characters</p>
+          </Collapse>
         </div>
 
         <button

@@ -86,11 +86,13 @@
 }
 
 .promo__input:hover {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-text-primary);
 }
 
 .promo__input:focus-visible {
-  border-color: var(--color-primary);
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 1px var(--color-text-primary);
+  outline: none;
 }
 
 .promo__input[aria-invalid='true'] {

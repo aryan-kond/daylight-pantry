@@ -78,7 +78,7 @@
   margin-top: var(--space-4);
 }
 
-/* ---------- Signed in: name and email ---------- */
+/* ---------- Signed in: name, email, My orders, Sign out ---------- */
 
 .account-menu__profile {
   display: flex;
@@ -87,15 +87,16 @@
   text-align: center;
 }
 
+/* Dark circle with the first initial */
 .account-menu__avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 56px;
   height: 56px;
-  background: var(--color-primary-tint);
+  background: var(--color-text-primary);
   border-radius: 50%;
-  color: var(--color-text-primary);
+  color: #ffffff;
   font-size: 1.5rem; /* 24px */
   font-weight: 600;
 }
@@ -112,6 +113,45 @@
   color: var(--color-text-secondary);
   font-size: 0.9375rem; /* 15px */
   overflow-wrap: anywhere;
+}
+
+/* The My orders row */
+.account-menu__orders {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-4);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-state) var(--ease-standard);
+}
+
+.account-menu__orders:hover {
+  border-color: var(--color-text-primary);
+}
+
+.account-menu__orders-label {
+  flex: 1;
+}
+
+.account-menu__orders-count {
+  min-width: 24px;
+  padding: 2px 8px;
+  background: var(--color-text-primary);
+  border-radius: var(--radius-pill);
+  color: #ffffff;
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.4;
+  text-align: center;
 }
 
 .account-menu__signout {

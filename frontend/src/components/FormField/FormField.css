@@ -12,7 +12,8 @@
   font-weight: 600;
 }
 
-/* Text inputs: pill shaped, like the buttons */
+/* Text inputs: pill shaped, like the buttons.
+   Hover: a thin black border. Focus: a slightly thicker black border. Never orange. */
 .form-control {
   width: 100%;
   height: 44px;
@@ -22,7 +23,9 @@
   border-radius: var(--radius-pill);
   color: var(--color-text-primary);
   font-size: var(--text-body);
-  transition: border-color var(--duration-state) var(--ease-standard);
+  transition:
+    border-color var(--duration-state) var(--ease-standard),
+    box-shadow var(--duration-state) var(--ease-standard);
 }
 
 .form-control::placeholder {
@@ -30,15 +33,21 @@
 }
 
 .form-control:hover {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-text-primary);
 }
 
 .form-control:focus-visible {
-  border-color: var(--color-primary);
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 1px var(--color-text-primary);
+  outline: none;
 }
 
 .form-control[aria-invalid='true'] {
   border-color: var(--color-negative);
+}
+
+.form-control[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 1px var(--color-negative);
 }
 
 /* Hints and errors line up with the text typed inside the pill */
