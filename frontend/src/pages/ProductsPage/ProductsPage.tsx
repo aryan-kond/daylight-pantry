@@ -2,6 +2,8 @@ import { Link, useSearchParams } from 'react-router';
 import { PRODUCTS, type Product } from '../../data/products';
 import PageHeading from '../../components/PageHeading/PageHeading';
 import ProductGrid from '../../components/ProductGrid/ProductGrid';
+import { DELIVERY_FEE, FREE_DELIVERY_FROM } from '../../utils/cartPricing';
+import { formatPrice } from '../../utils/formatPrice';
 import './ProductsPage.css';
 
 // Every search word must appear in the product name, category, description or net weight
@@ -27,6 +29,10 @@ export default function ProductsPage() {
         title={query ? 'Search results' : 'Products'}
         subtitle={query ? `${countLabel} for “${query}”` : countLabel}
       >
+        <p className="products-page__info">
+          Delivery is {formatPrice(DELIVERY_FEE)}, and free on orders from{' '}
+          {formatPrice(FREE_DELIVERY_FROM)}.
+        </p>
         {query && (
           <Link to="/products" className="products-page__clear">
             Clear search

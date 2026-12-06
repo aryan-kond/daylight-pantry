@@ -1,40 +1,53 @@
-/* ---------- Step 1: Pay online / Cash on delivery ---------- */
-
-.pay-main {
-  display: grid;
-  gap: var(--space-3);
+.pm-groups {
   margin-top: var(--space-4);
 }
 
-.pay-tile {
+.pm-group + .pm-group {
+  margin-top: var(--space-6);
+}
+
+.pm-group__title {
+  margin: 0 0 var(--space-3) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px */
+  font-weight: 600;
+}
+
+.pm-options {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* One payment method: a pill row with a circular logo, the name, and a ring on the right */
+.pm-option {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4);
+  min-height: 64px;
+  padding: 10px var(--space-4) 10px 10px;
   background: var(--color-canvas);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   transition:
     border-color var(--duration-state) var(--ease-standard),
     box-shadow var(--duration-state) var(--ease-standard);
 }
 
-.pay-tile:hover {
+.pm-option:hover {
   border-color: var(--color-text-primary);
 }
 
-/* Chosen: a black border and a check badge. Black and white, never orange. */
-.pay-tile--selected,
-.pay-tile--selected:hover {
+/* Chosen: a black border and a filled ring with a check. Black and white, never orange. */
+.pm-option--selected,
+.pm-option--selected:hover {
   border-color: var(--color-text-primary);
   box-shadow: 0 0 0 1px var(--color-text-primary);
 }
 
-/* The real radio input covers the tile but stays invisible */
-.pay-tile__input,
-.pay-method__input {
+/* The real radio input covers the row but stays invisible */
+.pm-option__input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -44,187 +57,106 @@
   cursor: pointer;
 }
 
-.pay-tile:has(.pay-tile__input:focus-visible) {
+.pm-option:has(.pm-option__input:focus-visible) {
   outline: 2px solid var(--color-text-primary);
   outline-offset: 2px;
 }
 
-.pay-tile__icon {
+/* Every logo sits in the same 56 x 44 slot, so the names line up */
+.pm-option__logo {
   flex: none;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
+  width: 56px;
   height: 44px;
-  background: var(--color-surface-soft);
-  border-radius: 50%;
-  color: var(--color-text-primary);
 }
 
-.pay-tile__body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding-right: var(--space-6);
-}
-
-.pay-tile__title {
-  color: var(--color-text-primary);
-  font-weight: 600;
-}
-
-.pay-tile__text {
-  margin-top: 2px;
-  color: var(--color-text-secondary);
-  font-size: 0.9375rem; /* 15px */
-  line-height: 1.4;
-}
-
-.pay-tile__check,
-.pay-method__check {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  background: var(--color-text-primary);
-  border-radius: 50%;
-  color: #ffffff;
-  opacity: 0;
-  transform: scale(0.6);
-  transition:
-    opacity var(--duration-state) var(--ease-standard),
-    transform var(--duration-state) var(--ease-standard);
-}
-
-.pay-tile--selected .pay-tile__check,
-.pay-method--selected .pay-method__check {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* ---------- Step 2: the online methods, in an area that opens smoothly ---------- */
-
-.pay-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows var(--duration-drawer) var(--ease-standard),
-    opacity var(--duration-state) var(--ease-standard);
-}
-
-.pay-panel--open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.pay-panel__inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.pay-group {
-  margin-top: var(--space-6);
-}
-
-.pay-group__title {
-  margin-bottom: var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: 0.875rem; /* 14px */
-  font-weight: 600;
-}
-
-.pay-methods {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--space-3);
-}
-
-/* One method: its colourful icon on top, then the name and a short note */
-.pay-method {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  background: var(--color-canvas);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  cursor: pointer;
-  transition:
-    border-color var(--duration-state) var(--ease-standard),
-    box-shadow var(--duration-state) var(--ease-standard);
-}
-
-.pay-method:hover {
-  border-color: var(--color-text-primary);
-}
-
-.pay-method--selected,
-.pay-method--selected:hover {
-  border-color: var(--color-text-primary);
-  box-shadow: 0 0 0 1px var(--color-text-primary);
-}
-
-/* The focus ring is drawn inside the tile, so the closing animation never clips it */
-.pay-method:has(.pay-method__input:focus-visible) {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: -5px;
-}
-
-.pay-logo {
+.pm-logo {
   display: block;
-  flex: none;
   width: 44px;
   height: 44px;
-  margin-bottom: var(--space-2);
+  border-radius: 50%;
 }
 
-/* Icons that are not drawn as a logo: a colourful rounded square */
-span.pay-logo {
+/* Icons that are not drawn as a logo: a colourful circle */
+span.pm-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
   color: #ffffff;
 }
 
-.pay-logo--card {
+.pm-logo--card {
   background: #2563eb;
 }
 
-.pay-logo--bank {
+.pm-logo--bank {
   background: #0f766e;
 }
 
-.pay-method__name {
+.pm-logo--cash {
+  background: #16a34a;
+}
+
+/* Google's own mark: shown at its natural pill shape */
+.pm-logo-gpay {
+  display: block;
+  width: 56px;
+  height: auto;
+}
+
+.pm-option__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pm-option__name {
   color: var(--color-text-primary);
   font-size: 0.9375rem; /* 15px */
   font-weight: 600;
   line-height: 1.3;
 }
 
-.pay-method__note {
+.pm-option__note {
   color: var(--color-text-secondary);
   font-size: 0.8125rem; /* 13px */
   line-height: 1.35;
 }
 
-@media (min-width: 480px) {
-  .pay-main {
+.pm-option__indicator {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background-color var(--duration-state) var(--ease-standard),
+    border-color var(--duration-state) var(--ease-standard),
+    color var(--duration-state) var(--ease-standard);
+}
+
+.pm-option--selected .pm-option__indicator {
+  background: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+  color: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .pm-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pay-panel,
-  .pay-tile__check,
-  .pay-method__check {
+  .pm-option,
+  .pm-option__indicator {
     transition: none;
   }
 }

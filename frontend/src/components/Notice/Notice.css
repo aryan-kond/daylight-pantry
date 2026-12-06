@@ -1,0 +1,23 @@
+/* Plain text with a small icon, directly on the white page. Errors are red, success is green. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.notice svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.notice--error {
+  color: #b42323;
+}
+
+.notice--success {
+  color: #14633f;
+}

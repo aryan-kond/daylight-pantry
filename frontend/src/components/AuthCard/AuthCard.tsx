@@ -81,15 +81,10 @@ export default function AuthCard() {
     }
   };
 
-  const checkField = (field: Field) => () => {
-    setErrors((previous) => ({ ...previous, [field]: validateField(field, values, mode) }));
-  };
-
   // Props shared by the text inputs
   const controlProps = (field: Field) => ({
     value: values[field],
     onChange: (event: ChangeEvent<HTMLInputElement>) => updateField(field, event.target.value),
-    onBlur: checkField(field),
   });
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {

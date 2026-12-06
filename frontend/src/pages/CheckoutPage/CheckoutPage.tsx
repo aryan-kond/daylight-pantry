@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { AlertCircle } from 'lucide-react';
 import { PRODUCTS } from '../../data/products';
 import { useCartStore } from '../../store/cartStore';
 import { useOrderStore } from '../../store/orderStore';
@@ -18,6 +17,7 @@ import {
 import { submitOrder } from '../../utils/mockOrder';
 import CheckoutSummary from '../../components/CheckoutSummary/CheckoutSummary';
 import FormField from '../../components/FormField/FormField';
+import Notice from '../../components/Notice/Notice';
 import OrderConfirmation, {
   type CompletedOrder,
 } from '../../components/OrderConfirmation/OrderConfirmation';
@@ -58,21 +58,17 @@ export default function CheckoutPage() {
   const updateField = (field: FieldName, value: string) => {
     const next = { ...values, [field]: value };
     setValues(next);
-    // Once a field shows an error, re-check it as the person types so the message clears when fixed
+    // Messages only appear after the order button was pressed. Once one is showing,
+    // it is re-checked as the person types, so it disappears as soon as the field is fixed.
     if (errors[field]) {
       setErrors((previous) => ({ ...previous, [field]: validateField(field, next) }));
     }
-  };
-
-  const checkField = (field: FieldName) => () => {
-    setErrors((previous) => ({ ...previous, [field]: validateField(field, values) }));
   };
 
   // Props shared by every text input
   const inputProps = (field: FieldName) => ({
     value: values[field],
     onChange: (event: ChangeEvent<HTMLInputElement>) => updateField(field, event.target.value),
-    onBlur: checkField(field),
   });
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -170,14 +166,11 @@ export default function CheckoutPage() {
       <div className="checkout-page__layout">
         <form id="checkout-form" className="checkout-form" onSubmit={handleSubmit} noValidate>
           {errorCount > 0 && (
-            <p className="checkout-alert" role="alert">
-              <AlertCircle size={18} aria-hidden="true" />
-              <span>
-                {errorCount === 1
-                  ? 'One detail needs your attention. It is marked below.'
-                  : `${errorCount} details need your attention. They are marked below.`}
-              </span>
-            </p>
+            <Notice>
+              {errorCount === 1
+                ? 'One detail needs your attention. It is marked below.'
+                : `${errorCount} details need your attention. They are marked below.`}
+            </Notice>
           )}
 
           {/* Contact details */}
@@ -218,12 +211,7 @@ export default function CheckoutPage() {
                 )}
               </FormField>
 
-              <FormField
-                id="checkout-phone"
-                label="Mobile number"
-                hint="10 digits, for example 98765 43210"
-                error={errors.phone}
-              >
+              <FormField id="checkout-phone" label="Mobile number" error={errors.phone}>
                 {(control) => (
                   <input
                     {...control}
@@ -232,6 +220,7 @@ export default function CheckoutPage() {
                     inputMode="tel"
                     autoComplete="tel"
                     className="form-control"
+                    placeholder="98765 43210"
                   />
                 )}
               </FormField>
@@ -282,17 +271,11 @@ export default function CheckoutPage() {
                     options={INDIAN_STATES}
                     placeholder="Choose your state"
                     onChange={(value) => updateField('state', value)}
-                    onBlur={checkField('state')}
                   />
                 )}
               </FormField>
 
-              <FormField
-                id="checkout-pincode"
-                label="PIN code"
-                hint="6 digits, for example 400001"
-                error={errors.pincode}
-              >
+              <FormField id="checkout-pincode" label="PIN code" error={errors.pincode}>
                 {(control) => (
                   <input
                     {...control}
@@ -302,6 +285,7 @@ export default function CheckoutPage() {
                     autoComplete="postal-code"
                     maxLength={6}
                     className="form-control"
+                    placeholder="400001"
                   />
                 )}
               </FormField>
@@ -309,10 +293,7 @@ export default function CheckoutPage() {
           </section>
 
           {/* Payment method: the last card, so it lines up with the bottom of the order summary */}
-          <PaymentSection
-            payment={values.payment}
-            onChange={(payment) => setValues({ ...values, payment })}
-          />
+          <PaymentSection onChange={(payment) => setValues({ ...values, payment })} />
         </form>
 
         <CheckoutSummary

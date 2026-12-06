@@ -11,63 +11,84 @@
   pointer-events: none;
 }
 
-/* Mobile first: menu | logo | actions, then search below. Two rows, so rounded corners. */
+/* Phones: one slim row. Burger | logo ... search, account, cart. Search and menu open as cards. */
 .site-header__row {
   position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    'menu brand actions'
-    'search search search';
+  display: flex;
   align-items: center;
-  column-gap: var(--space-3);
-  row-gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   background: var(--color-canvas);
   border: 1px solid var(--color-border);
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-overlay);
   pointer-events: auto;
 }
 
-/* Orange fill effect comes from the shared .icon-fill class */
+/* The burger is a black-bordered circle, like the icons on the right.
+   The orange fill effect comes from the shared .icon-fill class. */
 .site-header__menu-button {
-  grid-area: menu;
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--icon-button-size);
-  height: var(--icon-button-size);
+  width: 40px;
+  height: 40px;
   padding: 0;
-  background: none;
-  border: 1.5px solid transparent;
+  background: var(--color-canvas);
+  border: 1.5px solid var(--color-text-primary);
   border-radius: 50%;
   color: var(--color-text-primary);
+  cursor: pointer;
 }
 
+/* The logo takes the free space, so the icons sit at the right end */
 .site-header__brand {
-  grid-area: brand;
-  justify-self: start;
   display: inline-flex;
+  margin-right: auto;
   border-radius: var(--radius-input);
 }
 
 .site-header__logo {
-  height: 36px;
+  height: 32px;
   width: auto;
 }
 
-/* ---------- Search: manual, with an orange magnifier button at the end ---------- */
+/* On phones the small logo mark replaces the full logo, so the row is less crowded */
+.site-header__logo--mark {
+  display: none;
+  height: 36px;
+}
 
+/* ---------- Search ---------- */
+
+/* Phones: hidden until the search icon is pressed, then a card under the header */
 .site-header__search {
-  grid-area: search;
+  display: none;
+}
+
+.site-header__search--open {
+  display: block;
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  left: 0;
+  padding: var(--space-3);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-overlay);
+  animation: site-header-menu-in var(--duration-menu) var(--ease-standard);
+}
+
+.site-header__search-field {
   position: relative;
 }
 
 .site-header__search-input {
   width: 100%;
-  height: 40px;
+  height: 44px;
   padding: 0 calc(var(--space-1) + 32px + var(--space-2)) 0 var(--space-4);
   background: var(--color-canvas);
   border: 1px solid var(--color-border);
@@ -88,14 +109,15 @@
 }
 
 .site-header__search-input:hover {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-text-primary);
 }
 
-/* Focus: dark neutral border, no orange ring */
+/* Focus: black border, no orange ring */
 .site-header__search-input:focus,
 .site-header__search-input:focus-visible {
   outline: none;
-  border-color: var(--color-text-secondary);
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 1px var(--color-text-primary);
 }
 
 /* Orange circle with a white magnifier; hover floods it with white (icon ripple) */
@@ -115,6 +137,7 @@
   border: 1.5px solid var(--color-primary);
   border-radius: 50%;
   color: #ffffff;
+  cursor: pointer;
   transform: translateY(-50%);
   transition: color calc(var(--fx-duration) * 0.4) ease calc(var(--fx-duration) * 0.3);
 }
@@ -138,17 +161,17 @@
   transform: scale(1);
 }
 
-/* ---------- Actions: account and cart in black-bordered circles ---------- */
+/* ---------- Actions: search (phones), account and cart in black-bordered circles ---------- */
 
 .site-header__actions {
-  grid-area: actions;
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-/* Orange fill effect comes from the shared .icon-fill class */
+/* The orange fill effect comes from the shared .icon-fill class */
 .site-header__icon-link {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -158,6 +181,11 @@
   border: 1.5px solid var(--color-text-primary);
   border-radius: 50%;
   color: var(--color-text-primary);
+}
+
+.site-header__search-toggle {
+  padding: 0;
+  cursor: pointer;
 }
 
 /* Cart badge: a small soft grey circle with the count in regular weight, like the nav links.
@@ -194,13 +222,13 @@
   display: none;
 }
 
-/* Mobile: the menu opens as a card attached under the capsule */
+/* Phones: the burger opens the menu as a card attached under the capsule */
 .site-header__nav--open {
   display: block;
   position: absolute;
   top: calc(100% + var(--space-2));
-  left: 0;
   right: 0;
+  left: 0;
   padding: var(--space-2);
   background: var(--color-canvas);
   border: 1px solid var(--color-border);
@@ -220,6 +248,13 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .site-header__nav--open,
+  .site-header__search--open {
+    animation: none;
+  }
+}
+
 .site-header__nav-list {
   display: flex;
   flex-direction: column;
@@ -233,8 +268,8 @@
 .site-header__nav-link {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-3);
+  min-height: 48px;
+  padding: 0 var(--space-4);
   border-radius: var(--radius-input); /* shapes the keyboard focus ring */
   color: var(--color-text-body);
   font-size: var(--text-body);
@@ -252,10 +287,22 @@
   }
 }
 
+/* Phones: the logo mark instead of the full logo */
+@media (max-width: 479px) {
+  .site-header__logo--full {
+    display: none;
+  }
+
+  .site-header__logo--mark {
+    display: block;
+  }
+}
+
 /* ---------- Desktop: one row, brand | nav | search | actions ---------- */
 
 @media (min-width: 1024px) {
   .site-header__row {
+    display: grid;
     grid-template-columns: auto 1fr auto auto;
     grid-template-areas: 'brand nav search actions';
     column-gap: var(--space-6);
@@ -265,12 +312,19 @@
     border-radius: 33px; /* half of the 66px height: a true capsule */
   }
 
-  .site-header__menu-button {
+  .site-header__menu-button,
+  .site-header__search-toggle {
     display: none;
   }
 
-  .site-header__search {
-    width: 260px;
+  .site-header__brand {
+    grid-area: brand;
+    justify-self: start;
+    margin-right: 0;
+  }
+
+  .site-header__logo {
+    height: 36px;
   }
 
   .site-header__nav,
@@ -295,5 +349,60 @@
 
   .site-header__nav-link {
     min-height: 40px;
+    padding: 0 var(--space-3);
+  }
+
+  .site-header__search,
+  .site-header__search--open {
+    grid-area: search;
+    display: block;
+    position: static;
+    width: 260px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .site-header__search-input {
+    height: 40px;
+  }
+
+  .site-header__actions {
+    grid-area: actions;
+  }
+}
+
+/* Phone search card: a taller field and quick searches */
+.site-header__search--open .site-header__search-input {
+  height: 48px;
+}
+
+.site-header__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header__suggestion {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 500;
+}
+
+@media (min-width: 1024px) {
+  .site-header__suggestions {
+    display: none;
   }
 }

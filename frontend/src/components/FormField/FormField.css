@@ -12,8 +12,7 @@
   font-weight: 600;
 }
 
-/* Text inputs: pill shaped, like the buttons.
-   Hover: a thin black border. Focus: a slightly thicker black border. Never orange. */
+/* Text inputs: pill shaped. Hover: thin black border. Focus: slightly thicker black border. */
 .form-control {
   width: 100%;
   height: 44px;
@@ -50,7 +49,6 @@
   box-shadow: 0 0 0 1px var(--color-negative);
 }
 
-/* Hints and errors line up with the text typed inside the pill */
 .form-field__hint {
   margin: 0;
   padding-left: var(--space-4);
@@ -58,19 +56,36 @@
   font-size: 0.8125rem; /* 13px */
 }
 
+/* The error is plain red text with a small icon, lined up with the text in the field */
 .form-field__error {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-1);
-  margin: 0;
-  padding-left: var(--space-4);
-  color: var(--color-negative);
-  font-size: 0.875rem; /* 14px */
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0 var(--space-4);
+  color: #b42323;
+  font-size: 0.8125rem; /* 13px */
   font-weight: 500;
   line-height: 1.4;
+  animation: field-error-in var(--duration-state) var(--ease-standard);
 }
 
 .form-field__error svg {
   flex: none;
-  margin-top: 1px;
+}
+
+@keyframes field-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-field__error {
+    animation: none;
+  }
 }

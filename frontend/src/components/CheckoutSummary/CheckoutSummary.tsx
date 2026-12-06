@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
-import { AlertCircle } from 'lucide-react';
 import type { Product } from '../../data/products';
 import type { PaymentMethod } from '../../utils/checkoutValidation';
 import { formatPrice } from '../../utils/formatPrice';
+import Notice from '../Notice/Notice';
 import './CheckoutSummary.css';
 
 type CheckoutSummaryProps = {
@@ -16,7 +16,7 @@ type CheckoutSummaryProps = {
   status: 'idle' | 'placing' | 'failed';
 };
 
-/** Final order preview with the Place order button. The button submits the checkout form. */
+/** Order preview: the items on top, and the totals with the Place order button in a panel at the bottom */
 export default function CheckoutSummary({
   lines,
   subtotal,
@@ -46,11 +46,11 @@ export default function CheckoutSummary({
             <img
               src={product.image}
               alt={product.name}
-              width={48}
-              height={48}
+              width={56}
+              height={56}
               className="checkout-summary__image"
             />
-            <div>
+            <div className="checkout-summary__info">
               <p className="checkout-summary__name">{product.name}</p>
               <p className="checkout-summary__meta">
                 Qty {quantity} · <span className="tabular">{formatPrice(product.price)}</span> each
@@ -63,8 +63,8 @@ export default function CheckoutSummary({
         ))}
       </ul>
 
-      {/* On desktop this block is pushed to the bottom of the card, level with the payment method */}
-      <div className="checkout-summary__bottom">
+      {/* On desktop this panel sits at the bottom of the card, level with the payment method */}
+      <div className="checkout-summary__panel">
         <dl className="checkout-summary__rows">
           <div className="checkout-summary__row">
             <dt>Subtotal</dt>
@@ -88,19 +88,14 @@ export default function CheckoutSummary({
         </div>
 
         {status === 'failed' && (
-          <p className="checkout-summary__alert" role="alert">
-            <AlertCircle size={18} aria-hidden="true" />
-            <span>
+          <div className="checkout-summary__notice">
+            <Notice>
               {payment === 'online'
                 ? 'Your payment did not complete and your order has not been placed. Your details are saved, so you can try again.'
                 : 'We could not place your order. Your details are saved, so you can try again.'}
-            </span>
-          </p>
+            </Notice>
+          </div>
         )}
-
-        <p className="checkout-summary__note">
-          Please check your details before placing your order.
-        </p>
 
         <button
           type="submit"
@@ -111,6 +106,10 @@ export default function CheckoutSummary({
         >
           {isPlacing ? 'Placing your order…' : status === 'failed' ? 'Try again' : 'Place order'}
         </button>
+
+        <p className="checkout-summary__note">
+          Please check your details before placing your order.
+        </p>
       </div>
     </aside>
   );

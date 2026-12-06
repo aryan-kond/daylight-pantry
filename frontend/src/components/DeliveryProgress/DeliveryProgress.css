@@ -1,0 +1,41 @@
+.delivery-progress {
+  max-width: 520px;
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+.delivery-progress__text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-body);
+  font-size: 0.9375rem; /* 15px */
+}
+
+.delivery-progress__text strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.delivery-progress__bar {
+  height: 8px;
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.delivery-progress__bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-text-primary);
+  border-radius: var(--radius-pill);
+  transition: width var(--duration-drawer) var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delivery-progress__bar span {
+    transition: none;
+  }
+}

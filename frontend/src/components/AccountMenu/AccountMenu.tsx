@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent } from 'react';
-import { ChevronRight, Package, UserRound } from 'lucide-react';
+import { ChevronRight, Package, UserRound, X } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useOrderStore } from '../../store/orderStore';
 import AuthCard from '../AuthCard/AuthCard';
 import OrdersDrawer from '../OrdersDrawer/OrdersDrawer';
 import './AccountMenu.css';
 
-/** The person icon in the header. It opens a small panel to sign in or create an account,
+/** The person icon in the header. It opens a panel to sign in or create an account,
  *  or, when signed in, to see the name and email, open My orders and sign out. */
 export default function AccountMenu() {
   const user = useAuthStore((state) => state.user);
@@ -18,6 +18,11 @@ export default function AccountMenu() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+
+  const closePanel = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   // Close when the person clicks elsewhere, or presses Escape
   useEffect(() => {
@@ -59,8 +64,7 @@ export default function AccountMenu() {
 
   const handleSignOut = () => {
     signOut();
-    setOpen(false);
-    triggerRef.current?.focus();
+    closePanel();
   };
 
   const initial = user ? user.name.trim().charAt(0).toUpperCase() : '';
@@ -95,34 +99,50 @@ export default function AccountMenu() {
             role="dialog"
             aria-label={user ? 'Your account' : 'Sign in or create an account'}
           >
-            {user ? (
-              <div className="account-menu__profile">
-                <span className="account-menu__avatar" aria-hidden="true">
-                  {initial}
-                </span>
-                <p className="account-menu__name">{user.name}</p>
-                <p className="account-menu__email">{user.email}</p>
-
-                <button type="button" className="account-menu__orders" onClick={openOrders}>
-                  <Package size={18} aria-hidden="true" />
-                  <span className="account-menu__orders-label">My orders</span>
-                  {orderCount > 0 && (
-                    <span className="account-menu__orders-count">{orderCount}</span>
-                  )}
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  className="button-secondary account-menu__signout"
-                  onClick={handleSignOut}
-                >
-                  Sign out
-                </button>
+            <header className="account-menu__header">
+              <span className="account-menu__badge" aria-hidden="true">
+                {user ? initial : <UserRound size={22} />}
+              </span>
+              <div className="account-menu__heading">
+                <p className="account-menu__title">{user ? user.name : 'Welcome'}</p>
+                <p className="account-menu__subtitle">
+                  {user ? user.email : 'Sign in or create an account'}
+                </p>
               </div>
-            ) : (
-              <AuthCard />
-            )}
+              <button
+                type="button"
+                className="account-menu__close"
+                aria-label="Close"
+                onClick={closePanel}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </header>
+
+            <div className="account-menu__content">
+              {user ? (
+                <>
+                  <button type="button" className="account-menu__orders" onClick={openOrders}>
+                    <Package size={18} aria-hidden="true" />
+                    <span className="account-menu__orders-label">My orders</span>
+                    {orderCount > 0 && (
+                      <span className="account-menu__orders-count">{orderCount}</span>
+                    )}
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="button-secondary account-menu__signout"
+                    onClick={handleSignOut}
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <AuthCard />
+              )}
+            </div>
           </div>
         )}
       </div>

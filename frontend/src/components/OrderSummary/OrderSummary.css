@@ -109,15 +109,18 @@
 /* Space is reserved for the message, so the layout does not jump when it appears */
 .promo__message {
   min-height: 1.4em;
-  margin: var(--space-2) 0 0 var(--space-4);
-  color: var(--color-positive);
+  margin: var(--space-2) 0 0;
   font-size: 0.875rem; /* 14px */
   font-weight: 500;
   line-height: 1.4;
 }
 
+.promo__message {
+  color: #14633f;
+}
+
 .promo__message--error {
-  color: var(--color-negative);
+  color: #b42323;
 }
 
 .promo__remove {

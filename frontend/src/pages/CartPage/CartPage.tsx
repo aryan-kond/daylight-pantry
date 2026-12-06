@@ -7,6 +7,7 @@ import CartItem from '../../components/CartItem/CartItem';
 import OrderSummary from '../../components/OrderSummary/OrderSummary';
 import PageHeading from '../../components/PageHeading/PageHeading';
 import Pagination from '../../components/Pagination/Pagination';
+import DeliveryProgress from '../../components/DeliveryProgress/DeliveryProgress';
 import './CartPage.css';
 
 /** Items shown per page. More than this and the pager appears. */
@@ -69,6 +70,8 @@ export default function CartPage() {
       <p className="sr-only" role="status">
         {message}
       </p>
+
+      {lines.length > 0 && <DeliveryProgress subtotal={subtotal} />}
 
       {lines.length === 0 ? (
         <div className="cart-page__empty">

@@ -162,13 +162,25 @@ button {
   transition: transform var(--fx-t);
 }
 
-.icon-fill:is(:hover, :focus-visible) {
+.icon-fill:focus-visible {
   border-color: var(--color-primary);
   color: #ffffff;
 }
 
-.icon-fill:is(:hover, :focus-visible)::before {
+.icon-fill:focus-visible::before {
   transform: scale(1);
+}
+
+/* Hover effects only for a real mouse. On phones a tap would leave them stuck. */
+@media (hover: hover) {
+  .icon-fill:hover {
+    border-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .icon-fill:hover::before {
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -180,5 +192,19 @@ button {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Phones: the main buttons span the full width ---------- */
+@media (max-width: 639px) {
+  .hero__actions > a,
+  .featured-products__footer .button-secondary,
+  .site-footer__subscribe {
+    width: 100%;
+  }
+
+  .site-footer__newsletter .site-footer__form-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

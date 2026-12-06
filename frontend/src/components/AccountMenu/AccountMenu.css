@@ -1,5 +1,5 @@
 /* The wrapper takes no space of its own: the button sits in the header like before,
-   and the panel lines up with the header capsule, the same way the mobile menu card does */
+   and the panel lines up with the header capsule, the same way the mobile menu cards do */
 .account-menu {
   display: contents;
 }
@@ -24,7 +24,6 @@
   right: 0;
   left: 0;
   max-height: calc(100dvh - 120px);
-  padding: var(--space-6);
   overflow-y: auto;
   background: var(--color-canvas);
   border: 1px solid var(--color-border);
@@ -57,9 +56,83 @@
   }
 }
 
+/* ---------- Header: dark circle, title, subtitle and a close button ---------- */
+
+.account-menu__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+  background: var(--color-surface-soft);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.account-menu__badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--color-text-primary);
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 1.25rem; /* 20px */
+  font-weight: 600;
+}
+
+.account-menu__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-menu__title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: 1.125rem; /* 18px */
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu__subtitle {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem; /* 14px */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: var(--color-canvas);
+  border: 1.5px solid var(--color-text-primary);
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-standard);
+}
+
+.account-menu__close:hover {
+  background: var(--color-surface-soft);
+}
+
+.account-menu__content {
+  padding: var(--space-6);
+}
+
 /* ---------- Sign in and create account, inside the panel ----------
    The form is the same one as before. Here it loses its own card, and its heading
-   and intro, because the Sign in / Create account switch already says what this is. */
+   and intro, because the header and the Sign in / Create account switch already say what this is. */
 .account-menu__panel .auth-card {
   max-width: none;
   padding: 0;
@@ -78,44 +151,8 @@
   margin-top: var(--space-4);
 }
 
-/* ---------- Signed in: name, email, My orders, Sign out ---------- */
+/* ---------- Signed in: My orders and Sign out ---------- */
 
-.account-menu__profile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-/* Dark circle with the first initial */
-.account-menu__avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  background: var(--color-text-primary);
-  border-radius: 50%;
-  color: #ffffff;
-  font-size: 1.5rem; /* 24px */
-  font-weight: 600;
-}
-
-.account-menu__name {
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-primary);
-  font-size: 1.125rem; /* 18px */
-  font-weight: 600;
-}
-
-.account-menu__email {
-  margin: var(--space-1) 0 var(--space-6);
-  color: var(--color-text-secondary);
-  font-size: 0.9375rem; /* 15px */
-  overflow-wrap: anywhere;
-}
-
-/* The My orders row */
 .account-menu__orders {
   display: flex;
   align-items: center;

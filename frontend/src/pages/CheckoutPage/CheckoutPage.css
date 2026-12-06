@@ -34,28 +34,6 @@
   min-width: 0;
 }
 
-/* "Some details need attention" notice at the top of the form */
-.checkout-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-negative-tint);
-  border: 1px solid var(--color-negative);
-  border-radius: var(--radius-input);
-  color: var(--color-text-primary);
-  font-size: 0.9375rem; /* 15px */
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-.checkout-alert svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--color-negative);
-}
-
 /* ---------- Form cards ---------- */
 
 .checkout-card {

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { AlertCircle, CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { CONTACT } from '../../data/contact';
 import { sendMessage } from '../../utils/mockContact';
 import FormField from '../../components/FormField/FormField';
 import MapPlaceholder from '../../components/MapPlaceholder/MapPlaceholder';
+import Notice from '../../components/Notice/Notice';
 import PageHeading from '../../components/PageHeading/PageHeading';
 import './ContactPage.css';
 
@@ -80,16 +81,11 @@ export default function ContactPage() {
     }
   };
 
-  const checkField = (field: Field) => () => {
-    setErrors((previous) => ({ ...previous, [field]: validateField(field, values) }));
-  };
-
   // Props shared by the inputs and the message box
   const controlProps = (field: Field) => ({
     value: values[field],
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       updateField(field, event.target.value),
-    onBlur: checkField(field),
   });
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -261,12 +257,7 @@ export default function ContactPage() {
                 )}
               </FormField>
 
-              <FormField
-                id="contact-phone"
-                label="Mobile number (optional)"
-                hint="10 digits, for example 98765 43210"
-                error={errors.phone}
-              >
+              <FormField id="contact-phone" label="Mobile number (optional)" error={errors.phone}>
                 {(control) => (
                   <input
                     {...control}
@@ -275,6 +266,7 @@ export default function ContactPage() {
                     inputMode="tel"
                     autoComplete="tel"
                     className="form-control"
+                    placeholder="98765 43210"
                   />
                 )}
               </FormField>
@@ -292,18 +284,18 @@ export default function ContactPage() {
                     rows={5}
                     maxLength={1000}
                     className="form-control contact-card__textarea"
+                    placeholder="How can we help?"
                   />
                 )}
               </FormField>
             </div>
 
             {status === 'failed' && (
-              <p className="contact-card__alert" role="alert">
-                <AlertCircle size={18} aria-hidden="true" />
-                <span>
+              <div className="contact-card__notice">
+                <Notice>
                   Your message was not sent. What you wrote is saved, so you can try again.
-                </span>
-              </p>
+                </Notice>
+              </div>
             )}
 
             <button
