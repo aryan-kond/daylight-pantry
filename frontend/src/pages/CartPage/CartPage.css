@@ -107,7 +107,7 @@
 @media (min-width: 640px) {
   /* Room for three rows is always reserved, so the card keeps one height on every page */
   .cart-list__items {
-    min-height: calc(3 * 105px);
+    min-height: calc(3 * 136px);
   }
 }
 

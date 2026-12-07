@@ -92,3 +92,34 @@
     align-items: stretch;
   }
 }
+
+/* ---------- Full-width checkout: one column, the total bar comes under the payment methods ---------- */
+
+.checkout-page__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+@media (min-width: 640px) {
+  /* The name takes a full row on tablets */
+  .form-field--tablet-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 960px) {
+  .checkout-page__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  /* Three even columns: name, email, mobile. Then address on its own row, then city, state, PIN. */
+  .checkout-card__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .form-field--tablet-wide {
+    grid-column: auto;
+  }
+}

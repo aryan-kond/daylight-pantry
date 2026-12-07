@@ -2,15 +2,35 @@
   margin-top: var(--space-4);
 }
 
-.pm-group + .pm-group {
-  margin-top: var(--space-6);
+/* Every group: a title and a short caption, then its pill rows */
+.pm-group {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.pm-group:first-child {
+  padding-top: var(--space-2);
+  border-top: 0;
+}
+
+.pm-group:last-child {
+  padding-bottom: 0;
+}
+
+.pm-group__head {
+  margin-bottom: var(--space-3);
 }
 
 .pm-group__title {
-  margin: 0 0 var(--space-3) var(--space-4);
+  color: var(--color-text-primary);
+  font-size: 1rem; /* 16px */
+  font-weight: 600;
+}
+
+.pm-group__caption {
+  margin: 2px 0 0;
   color: var(--color-text-secondary);
   font-size: 0.875rem; /* 14px */
-  font-weight: 600;
 }
 
 .pm-options {
@@ -18,7 +38,7 @@
   gap: var(--space-3);
 }
 
-/* One payment method: a pill row with a circular logo, the name, and a ring on the right */
+/* One payment method: a pill row with a round icon, the name and a ring on the right */
 .pm-option {
   position: relative;
   display: flex;
@@ -35,15 +55,19 @@
     box-shadow var(--duration-state) var(--ease-standard);
 }
 
-.pm-option:hover {
-  border-color: var(--color-text-primary);
+@media (hover: hover) {
+  .pm-option:hover {
+    border-color: var(--color-text-primary);
+  }
 }
 
-/* Chosen: a black border and a filled ring with a check. Black and white, never orange. */
+/* Chosen: a black border, a soft lift and a filled ring with a check */
 .pm-option--selected,
 .pm-option--selected:hover {
   border-color: var(--color-text-primary);
-  box-shadow: 0 0 0 1px var(--color-text-primary);
+  box-shadow:
+    0 0 0 1px var(--color-text-primary),
+    0 8px 18px rgb(24 36 58 / 0.08);
 }
 
 /* The real radio input covers the row but stays invisible */
@@ -62,29 +86,35 @@
   outline-offset: 2px;
 }
 
-/* Every logo sits in the same 56 x 44 slot, so the names line up */
 .pm-option__logo {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 44px;
-}
-
-.pm-logo {
-  display: block;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
 }
 
-/* Icons that are not drawn as a logo: a colourful circle */
-span.pm-logo {
+/* Every icon is a 44px circle */
+.pm-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   color: #ffffff;
+}
+
+/* Icons from Icons8: a white circle with a fine border */
+.pm-logo--png {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+}
+
+.pm-logo--png img {
+  display: block;
+  object-fit: contain;
 }
 
 .pm-logo--card {
@@ -97,13 +127,6 @@ span.pm-logo {
 
 .pm-logo--cash {
   background: #16a34a;
-}
-
-/* Google's own mark: shown at its natural pill shape */
-.pm-logo-gpay {
-  display: block;
-  width: 56px;
-  height: auto;
 }
 
 .pm-option__text {
@@ -151,6 +174,24 @@ span.pm-logo {
 @media (min-width: 640px) {
   .pm-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Desktop: the title and caption sit on the left, the pill rows on the right */
+@media (min-width: 960px) {
+  .pm-group {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .pm-group__head {
+    margin-bottom: 0;
+  }
+
+  .pm-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

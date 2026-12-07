@@ -1,149 +1,40 @@
-/* Standard card. It does not stick or scroll with the page.
-   On desktop it stretches to the height of the form next to it. */
+/* A full-width bar under the payment methods. It does not stick or scroll with the page. */
 .checkout-summary {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  gap: var(--space-6);
   padding: var(--space-6);
+  text-align: center;
   background: var(--color-canvas);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-overlay);
   box-shadow: var(--shadow-card);
 }
 
-.checkout-summary__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.checkout-summary__title {
-  font-size: 1.125rem; /* 18px */
-  font-weight: 600;
-}
-
-.checkout-summary__edit {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-primary);
-  font-size: 0.875rem; /* 14px */
-  font-weight: 600;
-  transition: border-color var(--duration-state) var(--ease-standard);
-}
-
-.checkout-summary__edit:hover {
-  border-color: var(--color-text-primary);
-}
-
-/* ---------- Items ---------- */
-
-.checkout-summary__items {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: var(--space-4);
-  margin: var(--space-6) 0;
-  padding: 0;
-  list-style: none;
-}
-
-.checkout-summary__item {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.checkout-summary__image {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  background: var(--color-surface-soft);
-  border-radius: 14px;
-}
-
-.checkout-summary__name {
-  margin: 0;
-  color: var(--color-text-primary);
+.checkout-summary__label {
+  color: var(--color-text-secondary);
   font-size: 0.9375rem; /* 15px */
-  font-weight: 600;
-  line-height: 1.35;
+  font-weight: 500;
 }
 
-.checkout-summary__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 4px 0 0;
+.checkout-summary__total {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-primary);
+  font-size: 2.25rem; /* 36px */
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.checkout-summary__detail {
+  margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
   font-size: 0.875rem; /* 14px */
 }
 
-.checkout-summary__line-total {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: 1rem;
-  font-weight: 600;
-  text-align: right;
-}
-
-/* ---------- Totals and the Place order button, together in one soft panel ---------- */
-
-.checkout-summary__panel {
-  margin-top: auto;
-  padding: 20px;
-  background: var(--color-surface-soft);
-  border: 1px solid var(--color-border);
-  border-radius: 24px;
-}
-
-.checkout-summary__rows {
+.checkout-summary__actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: 0;
-}
-
-.checkout-summary__row {
-  display: flex;
-  justify-content: space-between;
+  align-items: stretch;
   gap: var(--space-4);
-  color: var(--color-text-body);
-}
-
-.checkout-summary__row dt,
-.checkout-summary__row dd {
-  margin: 0;
-}
-
-.checkout-summary__row--discount {
-  color: var(--color-positive);
-}
-
-.checkout-summary__total {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px dashed #cbd5e1;
-  color: var(--color-text-primary);
-  font-size: 1.25rem; /* 20px */
-  font-weight: 600;
-}
-
-.checkout-summary__notice {
-  margin-top: var(--space-4);
-}
-
-.checkout-summary__submit {
-  width: 100%;
-  margin-top: var(--space-4);
 }
 
 .checkout-summary__submit:disabled {
@@ -151,9 +42,39 @@
   opacity: 0.8;
 }
 
-.checkout-summary__note {
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-secondary);
-  font-size: 0.8125rem; /* 13px */
-  text-align: center;
+.checkout-summary__edit {
+  align-self: center;
+  border-radius: var(--radius-input); /* shapes the keyboard focus ring */
+  color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.checkout-summary__notice {
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  .checkout-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--space-6) var(--space-8);
+    text-align: left;
+  }
+
+  .checkout-summary__actions {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .checkout-summary__submit {
+    min-width: 14rem;
+  }
+
+  .checkout-summary__notice {
+    grid-column: 1 / -1;
+  }
 }

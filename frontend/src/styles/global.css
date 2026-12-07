@@ -208,3 +208,24 @@ button {
     align-items: stretch;
   }
 }
+/* ---------- Phones: newsletter field sizing and full-width buttons ---------- */
+@media (max-width: 639px) {
+  /* The email field gets a fixed, normal height instead of stretching */
+  .site-footer__newsletter .site-footer__input {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+  }
+
+  .site-footer__newsletter .site-footer__subscribe {
+    flex: none;
+  }
+
+  /* Every main button in the page spans the full width.
+     The small buttons inside other controls are left alone. */
+  main .button-primary:not(.promo__apply):not(.map-placeholder__open),
+  main .button-secondary:not(.promo__apply):not(.map-placeholder__open) {
+    width: 100%;
+  }
+}

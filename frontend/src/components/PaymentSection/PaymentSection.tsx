@@ -4,20 +4,24 @@ import type { PaymentMethod } from '../../utils/checkoutValidation';
 import { AmazonPayLogo, GooglePayLogo, PaytmLogo, PhonePeLogo } from './PaymentLogos';
 import './PaymentSection.css';
 
-type Option = { id: string; name: string; note: string; logo: ReactNode };
+type Option = { id: string; name: string; note?: string; logo: ReactNode };
+type Group = { title: string; caption: string; options: Option[] };
 
 // DEMO: a real payment provider shows its own choices. Keep this list in line with what it supports.
-const GROUPS: { title: string; options: Option[] }[] = [
+// All four groups use the same design.
+const GROUPS: Group[] = [
   {
-    title: 'UPI',
+    title: 'Pay with UPI',
+    caption: 'Use your favourite UPI app',
     options: [
-      { id: 'gpay', name: 'Google Pay', note: 'Pay with UPI', logo: <GooglePayLogo /> },
-      { id: 'phonepe', name: 'PhonePe', note: 'Pay with UPI', logo: <PhonePeLogo /> },
-      { id: 'paytm', name: 'Paytm', note: 'Pay with UPI', logo: <PaytmLogo /> },
+      { id: 'gpay', name: 'Google Pay', logo: <GooglePayLogo /> },
+      { id: 'phonepe', name: 'PhonePe', logo: <PhonePeLogo /> },
+      { id: 'paytm', name: 'Paytm', logo: <PaytmLogo /> },
     ],
   },
   {
     title: 'Cards and net banking',
+    caption: 'Pay with a card or from your bank',
     options: [
       {
         id: 'card',
@@ -32,7 +36,6 @@ const GROUPS: { title: string; options: Option[] }[] = [
       {
         id: 'netbanking',
         name: 'Net banking',
-        note: 'Pay from your bank',
         logo: (
           <span className="pm-logo pm-logo--bank">
             <Landmark size={20} aria-hidden="true" />
@@ -43,15 +46,16 @@ const GROUPS: { title: string; options: Option[] }[] = [
   },
   {
     title: 'Wallets',
-    options: [{ id: 'amazonpay', name: 'Amazon Pay', note: 'Wallet', logo: <AmazonPayLogo /> }],
+    caption: 'Pay from your wallet balance',
+    options: [{ id: 'amazonpay', name: 'Amazon Pay', logo: <AmazonPayLogo /> }],
   },
   {
     title: 'Pay on delivery',
+    caption: 'Pay when your order arrives',
     options: [
       {
         id: 'cod',
         name: 'Cash on delivery',
-        note: 'Pay when your order arrives',
         logo: (
           <span className="pm-logo pm-logo--cash">
             <Banknote size={20} aria-hidden="true" />
@@ -89,7 +93,11 @@ export default function PaymentSection({ onChange }: PaymentSectionProps) {
       <div className="pm-groups" role="radiogroup" aria-labelledby="checkout-payment-title">
         {GROUPS.map((group) => (
           <div key={group.title} className="pm-group">
-            <h3 className="pm-group__title">{group.title}</h3>
+            <div className="pm-group__head">
+              <h3 className="pm-group__title">{group.title}</h3>
+              <p className="pm-group__caption">{group.caption}</p>
+            </div>
+
             <div className="pm-options">
               {group.options.map((option) => {
                 const isSelected = selected === option.id;
@@ -109,9 +117,8 @@ export default function PaymentSection({ onChange }: PaymentSectionProps) {
                     <span className="pm-option__logo">{option.logo}</span>
                     <span className="pm-option__text">
                       <span className="pm-option__name">{option.name}</span>
-                      <span className="pm-option__note">{option.note}</span>
+                      {option.note && <span className="pm-option__note">{option.note}</span>}
                     </span>
-                    {/* An empty ring that fills with a check when chosen */}
                     <span className="pm-option__indicator" aria-hidden="true">
                       <Check size={14} strokeWidth={3} />
                     </span>

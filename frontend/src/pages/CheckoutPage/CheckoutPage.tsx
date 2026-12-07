@@ -186,7 +186,7 @@ export default function CheckoutPage() {
                 id="checkout-name"
                 label="Full name"
                 error={errors.name}
-                className="form-field--wide"
+                className="form-field--tablet-wide"
               >
                 {(control) => (
                   <input

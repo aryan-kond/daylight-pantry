@@ -16,10 +16,9 @@ type CheckoutSummaryProps = {
   status: 'idle' | 'placing' | 'failed';
 };
 
-/** Order preview: the items on top, and the totals with the Place order button in a panel at the bottom */
+/** A bar under the payment methods: the total on the left, Place order and Edit cart on the right */
 export default function CheckoutSummary({
   lines,
-  subtotal,
   discount,
   promoCode,
   deliveryFee,
@@ -28,75 +27,28 @@ export default function CheckoutSummary({
   status,
 }: CheckoutSummaryProps) {
   const isPlacing = status === 'placing';
+  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
+
+  // One short line, so the delivery charge and any promo stay visible before the order is placed
+  const detail = [
+    `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`,
+    deliveryFee === 0 ? 'free delivery' : `${formatPrice(deliveryFee)} delivery`,
+    discount > 0 ? `promo ${promoCode}: −${formatPrice(discount)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <aside className="checkout-summary" aria-labelledby="checkout-summary-heading">
-      <div className="checkout-summary__head">
-        <h2 id="checkout-summary-heading" className="checkout-summary__title">
-          Order summary
+      <div className="checkout-summary__info">
+        <h2 id="checkout-summary-heading" className="checkout-summary__label">
+          Order total
         </h2>
-        <Link to="/cart" className="checkout-summary__edit">
-          Edit cart
-        </Link>
+        <p className="checkout-summary__total tabular">{formatPrice(total)}</p>
+        <p className="checkout-summary__detail">{detail}</p>
       </div>
 
-      <ul className="checkout-summary__items">
-        {lines.map(({ product, quantity }) => (
-          <li key={product.id} className="checkout-summary__item">
-            <img
-              src={product.image}
-              alt={product.name}
-              width={56}
-              height={56}
-              className="checkout-summary__image"
-            />
-            <div className="checkout-summary__info">
-              <p className="checkout-summary__name">{product.name}</p>
-              <p className="checkout-summary__meta">
-                Qty {quantity} · <span className="tabular">{formatPrice(product.price)}</span> each
-              </p>
-            </div>
-            <p className="checkout-summary__line-total tabular">
-              {formatPrice(product.price * quantity)}
-            </p>
-          </li>
-        ))}
-      </ul>
-
-      {/* On desktop this panel sits at the bottom of the card, level with the payment method */}
-      <div className="checkout-summary__panel">
-        <dl className="checkout-summary__rows">
-          <div className="checkout-summary__row">
-            <dt>Subtotal</dt>
-            <dd className="tabular">{formatPrice(subtotal)}</dd>
-          </div>
-          {discount > 0 && (
-            <div className="checkout-summary__row checkout-summary__row--discount">
-              <dt>Promo ({promoCode})</dt>
-              <dd className="tabular">− {formatPrice(discount)}</dd>
-            </div>
-          )}
-          <div className="checkout-summary__row">
-            <dt>Delivery charge</dt>
-            <dd className="tabular">{deliveryFee === 0 ? 'Free' : formatPrice(deliveryFee)}</dd>
-          </div>
-        </dl>
-
-        <div className="checkout-summary__total">
-          <span>Total</span>
-          <span className="tabular">{formatPrice(total)}</span>
-        </div>
-
-        {status === 'failed' && (
-          <div className="checkout-summary__notice">
-            <Notice>
-              {payment === 'online'
-                ? 'Your payment did not complete and your order has not been placed. Your details are saved, so you can try again.'
-                : 'We could not place your order. Your details are saved, so you can try again.'}
-            </Notice>
-          </div>
-        )}
-
+      <div className="checkout-summary__actions">
         <button
           type="submit"
           form="checkout-form"
@@ -107,10 +59,20 @@ export default function CheckoutSummary({
           {isPlacing ? 'Placing your order…' : status === 'failed' ? 'Try again' : 'Place order'}
         </button>
 
-        <p className="checkout-summary__note">
-          Please check your details before placing your order.
-        </p>
+        <Link to="/cart" className="checkout-summary__edit">
+          Edit cart
+        </Link>
       </div>
+
+      {status === 'failed' && (
+        <div className="checkout-summary__notice">
+          <Notice>
+            {payment === 'online'
+              ? 'Your payment did not complete and your order has not been placed. Your details are saved, so you can try again.'
+              : 'We could not place your order. Your details are saved, so you can try again.'}
+          </Notice>
+        </div>
+      )}
     </aside>
   );
 }
