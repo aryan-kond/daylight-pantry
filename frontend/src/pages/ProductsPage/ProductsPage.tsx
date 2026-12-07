@@ -1,10 +1,15 @@
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { PRODUCTS, type Product } from '../../data/products';
-import PageHeading from '../../components/PageHeading/PageHeading';
-import ProductGrid from '../../components/ProductGrid/ProductGrid';
 import { DELIVERY_FEE, FREE_DELIVERY_FROM } from '../../utils/cartPricing';
 import { formatPrice } from '../../utils/formatPrice';
+import PageHeading from '../../components/PageHeading/PageHeading';
+import ProductGrid from '../../components/ProductGrid/ProductGrid';
+import ProductGridSkeleton from '../../components/Skeleton/ProductGridSkeleton';
 import './ProductsPage.css';
+
+// DEMO: the products are local files, so loading is simulated, once per visit, to show the skeleton
+let productsSeen = false;
 
 // Every search word must appear in the product name, category, description or net weight
 function matchesSearch(product: Product, query: string): boolean {
@@ -20,6 +25,17 @@ export default function ProductsPage() {
   const [searchParams] = useSearchParams();
   const query = (searchParams.get('q') ?? '').trim();
 
+  const [loading, setLoading] = useState(!productsSeen);
+
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => {
+      productsSeen = true;
+      setLoading(false);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
   const results = query ? PRODUCTS.filter((product) => matchesSearch(product, query)) : PRODUCTS;
   const countLabel = `${results.length} ${results.length === 1 ? 'product' : 'products'}`;
 
@@ -27,7 +43,7 @@ export default function ProductsPage() {
     <div className="products-page">
       <PageHeading
         title={query ? 'Search results' : 'Products'}
-        subtitle={query ? `${countLabel} for “${query}”` : countLabel}
+        subtitle={loading ? undefined : query ? `${countLabel} for “${query}”` : countLabel}
       >
         <p className="products-page__info">
           Delivery is {formatPrice(DELIVERY_FEE)}, and free on orders from{' '}
@@ -40,7 +56,9 @@ export default function ProductsPage() {
         )}
       </PageHeading>
 
-      {results.length > 0 ? (
+      {loading ? (
+        <ProductGridSkeleton count={8} />
+      ) : results.length > 0 ? (
         <ProductGrid products={results} columns={4} />
       ) : (
         <div className="products-page__empty">

@@ -1,0 +1,129 @@
+/* Soft grey placeholder shapes. They pulse gently while content loads. */
+.skeleton {
+  display: block;
+  background: #eaeef4;
+  border-radius: 8px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* ---------- Product cards ---------- */
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 560px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The same shape as a real product card: photo, text lines, price and button */
+.skeleton-card {
+  overflow: hidden;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.skeleton-card__image {
+  aspect-ratio: 16 / 10;
+  border-radius: 0;
+}
+
+.skeleton-card__body {
+  display: grid;
+  gap: 10px;
+  padding: var(--space-3);
+}
+
+.skeleton--line {
+  height: 12px;
+}
+
+.skeleton--short {
+  width: 35%;
+}
+
+.skeleton--medium {
+  width: 70%;
+}
+
+.skeleton--price {
+  width: 40%;
+  height: 18px;
+}
+
+.skeleton--button {
+  height: 44px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- Whole page ---------- */
+
+.skeleton-page {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-12) var(--gutter) var(--space-16);
+}
+
+.skeleton-page__heading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-12);
+}
+
+.skeleton--title {
+  width: min(260px, 70%);
+  height: 36px;
+}
+
+.skeleton--subtitle {
+  width: min(360px, 90%);
+  height: 16px;
+}
+
+.skeleton-page__blocks {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.skeleton--block {
+  height: 220px;
+  border-radius: var(--radius-overlay);
+}
+
+@media (min-width: 960px) {
+  .skeleton-page__blocks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
