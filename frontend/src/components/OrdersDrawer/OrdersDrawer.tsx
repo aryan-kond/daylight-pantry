@@ -22,6 +22,9 @@ type OrdersDrawerProps = {
 /** Side drawer with the person's orders. Opens from the account menu. */
 export default function OrdersDrawer({ open, onClose }: OrdersDrawerProps) {
   const orders = useOrderStore((state) => state.orders);
+  const loading = useOrderStore((state) => state.loading);
+  const error = useOrderStore((state) => state.error);
+  const loadOrders = useOrderStore((state) => state.loadOrders);
   const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -43,6 +46,11 @@ export default function OrdersDrawer({ open, onClose }: OrdersDrawerProps) {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [open, onClose]);
+
+  // Fresh orders every time the drawer opens
+  useEffect(() => {
+    if (open) void loadOrders();
+  }, [open, loadOrders]);
 
   // Keep Tab inside the drawer while it is open
   const keepFocusInside = (event: ReactKeyboardEvent<HTMLElement>) => {
@@ -93,7 +101,18 @@ export default function OrdersDrawer({ open, onClose }: OrdersDrawerProps) {
         </header>
 
         <div className="orders-drawer__body">
-          {orders.length === 0 ? (
+          {error ? (
+            <div className="orders-drawer__empty">
+              <p className="orders-drawer__empty-text">{error}</p>
+              <button type="button" className="button-secondary" onClick={() => void loadOrders()}>
+                Try again
+              </button>
+            </div>
+          ) : loading && orders.length === 0 ? (
+            <div className="orders-drawer__empty">
+              <p className="orders-drawer__empty-text">Loading your orders…</p>
+            </div>
+          ) : orders.length === 0 ? (
             <div className="orders-drawer__empty">
               <p className="orders-drawer__empty-text">
                 You have not placed any orders yet. Your orders will appear here.

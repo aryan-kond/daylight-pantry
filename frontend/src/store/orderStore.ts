@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { ApiError, apiRequest } from '../api/client';
 
 export type SavedOrder = {
   orderNumber: string;
@@ -13,16 +13,30 @@ export type SavedOrder = {
 
 type OrderState = {
   orders: SavedOrder[];
-  addOrder: (order: SavedOrder) => void;
+  loading: boolean;
+  error: string | null;
+  /** Loads the signed-in person's orders from the server */
+  loadOrders: () => Promise<void>;
+  clearOrders: () => void;
 };
 
-// DEMO: orders are kept on this device only. Replace with orders from the backend later.
-export const useOrderStore = create<OrderState>()(
-  persist(
-    (set) => ({
-      orders: [],
-      addOrder: (order) => set((state) => ({ orders: [order, ...state.orders] })),
-    }),
-    { name: 'daylight-pantry-orders' },
-  ),
-);
+export const useOrderStore = create<OrderState>()((set) => ({
+  orders: [],
+  loading: false,
+  error: null,
+
+  loadOrders: async () => {
+    set({ loading: true, error: null });
+    try {
+      const orders = await apiRequest<SavedOrder[]>('/api/orders');
+      set({ orders, loading: false });
+    } catch (error) {
+      set({
+        loading: false,
+        error: error instanceof ApiError ? error.message : 'Could not load your orders.',
+      });
+    }
+  },
+
+  clearOrders: () => set({ orders: [], error: null }),
+}));

@@ -14,6 +14,8 @@ type CheckoutSummaryProps = {
   total: number;
   payment: PaymentMethod;
   status: 'idle' | 'placing' | 'failed';
+  /** The reason from the server, shown when placing the order failed */
+  failureMessage?: string;
 };
 
 /** A bar under the payment methods: the total on the left, Place order and Edit cart on the right */
@@ -25,6 +27,7 @@ export default function CheckoutSummary({
   total,
   payment,
   status,
+  failureMessage,
 }: CheckoutSummaryProps) {
   const isPlacing = status === 'placing';
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
@@ -37,6 +40,11 @@ export default function CheckoutSummary({
   ]
     .filter(Boolean)
     .join(' · ');
+
+  const fallbackMessage =
+    payment === 'online'
+      ? 'Your payment did not complete and your order has not been placed. Your details are saved, so you can try again.'
+      : 'We could not place your order. Your details are saved, so you can try again.';
 
   return (
     <aside className="checkout-summary" aria-labelledby="checkout-summary-heading">
@@ -67,9 +75,7 @@ export default function CheckoutSummary({
       {status === 'failed' && (
         <div className="checkout-summary__notice">
           <Notice>
-            {payment === 'online'
-              ? 'Your payment did not complete and your order has not been placed. Your details are saved, so you can try again.'
-              : 'We could not place your order. Your details are saved, so you can try again.'}
+            {failureMessage ? `${failureMessage} Your details are saved.` : fallbackMessage}
           </Notice>
         </div>
       )}

@@ -1,7 +1,9 @@
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { ApiError } from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
 import FormField from '../FormField/FormField';
+import Notice from '../Notice/Notice';
 import './AuthCard.css';
 
 type Mode = 'signin' | 'create';
@@ -38,12 +40,6 @@ function validateField(field: Field, values: Values, mode: Mode): string | undef
   }
 }
 
-// DEMO: signing in does not know the person's name, so it is taken from the email
-function nameFromEmail(email: string): string {
-  const local = email.split('@')[0];
-  return local.charAt(0).toUpperCase() + local.slice(1);
-}
-
 /** Opens and closes its content smoothly. While closed, the content cannot be reached with the keyboard. */
 function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
   return (
@@ -56,10 +52,12 @@ function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
 /** Sign in and create account in one card, with a sliding switch at the top */
 export default function AuthCard() {
   const signIn = useAuthStore((state) => state.signIn);
+  const register = useAuthStore((state) => state.register);
 
   const [mode, setMode] = useState<Mode>('signin');
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -69,13 +67,15 @@ export default function AuthCard() {
   const switchMode = (next: Mode) => {
     setMode(next);
     setErrors({});
+    setFormError('');
     setShowPassword(false);
   };
 
   const updateField = (field: Field, value: string) => {
     const next = { ...values, [field]: value };
     setValues(next);
-    // Once a field shows an error, re-check it as the person types so the message clears when fixed
+    // Messages only appear after the button was pressed. Once one is showing,
+    // it is re-checked as the person types, so it disappears as soon as the field is fixed.
     if (errors[field]) {
       setErrors((previous) => ({ ...previous, [field]: validateField(field, next, mode) }));
     }
@@ -97,6 +97,7 @@ export default function AuthCard() {
       if (message) found[field] = message;
     }
     setErrors(found);
+    setFormError('');
     const firstInvalid = fields.find((field) => found[field]);
     if (firstInvalid) {
       document.getElementById(`auth-${firstInvalid}`)?.focus();
@@ -104,10 +105,28 @@ export default function AuthCard() {
     }
 
     setIsSubmitting(true);
-    // DEMO: no backend yet, so this just waits a moment and remembers the name and email
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    const email = values.email.trim();
-    signIn({ name: isCreate ? values.name.trim() : nameFromEmail(email), email });
+    try {
+      if (isCreate) {
+        await register(values.name.trim(), values.email.trim(), values.password);
+      } else {
+        await signIn(values.email.trim(), values.password);
+      }
+      // On success the panel switches to the signed-in view by itself
+    } catch (error) {
+      setIsSubmitting(false);
+
+      if (error instanceof ApiError && error.status === 409) {
+        // The email is already taken
+        setErrors({ email: error.message });
+        document.getElementById('auth-email')?.focus();
+      } else if (error instanceof ApiError && error.fields) {
+        setErrors(error.fields as Errors);
+      } else {
+        setFormError(
+          error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
+        );
+      }
+    }
   };
 
   return (
@@ -200,6 +219,12 @@ export default function AuthCard() {
           </Collapse>
         </div>
 
+        {formError && (
+          <div className="auth-card__notice">
+            <Notice>{formError}</Notice>
+          </div>
+        )}
+
         <button
           type="submit"
           className="button-primary auth-card__submit"
@@ -226,9 +251,6 @@ export default function AuthCard() {
           {isCreate ? 'Sign in' : 'Create an account'}
         </button>
       </p>
-
-      {/* DEMO: remove this line when real accounts exist */}
-      <p className="auth-card__demo">Demo: any email and password will sign you in.</p>
     </div>
   );
 }

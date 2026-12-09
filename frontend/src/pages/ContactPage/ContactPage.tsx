@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { CONTACT } from '../../data/contact';
-import { sendMessage } from '../../utils/mockContact';
+import { apiRequest } from '../../api/client';
 import FormField from '../../components/FormField/FormField';
 import MapPlaceholder from '../../components/MapPlaceholder/MapPlaceholder';
 import Notice from '../../components/Notice/Notice';
@@ -106,8 +106,20 @@ export default function ContactPage() {
     }
 
     setStatus('sending');
-    const result = await sendMessage();
-    setStatus(result.ok ? 'sent' : 'failed');
+    try {
+      await apiRequest('/api/contact', {
+        method: 'POST',
+        body: {
+          name: values.name.trim(),
+          email: values.email.trim(),
+          phone: values.phone.trim(),
+          message: values.message.trim(),
+        },
+      });
+      setStatus('sent');
+    } catch {
+      setStatus('failed');
+    }
   };
 
   const handleReset = () => {

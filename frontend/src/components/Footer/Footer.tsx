@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import { apiRequest } from '../../api/client';
 import { Mail, MapPin, Phone, Play, Smartphone } from 'lucide-react';
 import SectionDivider from '../SectionDivider/SectionDivider';
 import logoFullLight from '../../assets/logo-full-light.svg';
@@ -153,7 +154,7 @@ function FooterLinkItem({ label, to, href }: FooterLink) {
   );
 }
 
-type NewsletterStatus = 'idle' | 'error' | 'success';
+type NewsletterStatus = 'idle' | 'error' | 'success' | 'failed';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -162,8 +163,7 @@ export default function Footer() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<NewsletterStatus>('idle');
 
-  // DEMO: nothing is sent anywhere. This only shows the form states.
-  const handleSubscribe = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubscribe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!EMAIL_PATTERN.test(email.trim())) {
@@ -172,8 +172,13 @@ export default function Footer() {
       return;
     }
 
-    setEmail('');
-    setStatus('success');
+    try {
+      await apiRequest('/api/newsletter', { method: 'POST', body: { email: email.trim() } });
+      setEmail('');
+      setStatus('success');
+    } catch {
+      setStatus('failed');
+    }
   };
 
   const message =
@@ -181,7 +186,9 @@ export default function Footer() {
       ? 'Enter a valid email address, for example name@example.com.'
       : status === 'success'
         ? "Thanks, you're on the list."
-        : '';
+        : status === 'failed'
+          ? 'We could not sign you up right now. Please try again.'
+          : '';
 
   return (
     <footer className="site-footer">
@@ -225,7 +232,7 @@ export default function Footer() {
             </div>
             <p
               id="footer-email-message"
-              className={`site-footer__form-message site-footer__form-message--${status}`}
+              className={`site-footer__form-message site-footer__form-message--${status === 'failed' ? 'error' : status}`}
               aria-live="polite"
             >
               {message}

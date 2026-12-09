@@ -12,12 +12,18 @@ export default function AccountMenu() {
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
   const orderCount = useOrderStore((state) => state.orders.length);
+  const loadOrders = useOrderStore((state) => state.loadOrders);
 
   const [open, setOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+
+  // When someone is signed in, their orders are loaded so the My orders count is right
+  useEffect(() => {
+    if (user) void loadOrders();
+  }, [user, loadOrders]);
 
   const closePanel = () => {
     setOpen(false);

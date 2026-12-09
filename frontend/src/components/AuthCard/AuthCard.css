@@ -193,3 +193,7 @@
   background: var(--color-surface-soft);
   color: var(--color-text-primary);
 }
+
+.auth-card__notice {
+  margin-top: var(--space-4);
+}

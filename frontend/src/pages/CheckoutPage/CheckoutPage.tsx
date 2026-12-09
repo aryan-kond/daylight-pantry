@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import { ApiError, apiRequest } from '../../api/client';
 import { PRODUCTS } from '../../data/products';
+import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
-import { useOrderStore } from '../../store/orderStore';
+import { useOrderStore, type SavedOrder } from '../../store/orderStore';
 import { PROMO_CODES, getTotals } from '../../utils/cartPricing';
 import {
   EMPTY_VALUES,
@@ -14,7 +16,6 @@ import {
   type FormErrors,
   type FormValues,
 } from '../../utils/checkoutValidation';
-import { submitOrder } from '../../utils/mockOrder';
 import CheckoutSummary from '../../components/CheckoutSummary/CheckoutSummary';
 import FormField from '../../components/FormField/FormField';
 import Notice from '../../components/Notice/Notice';
@@ -26,16 +27,29 @@ import PaymentSection from '../../components/PaymentSection/PaymentSection';
 import Select from '../../components/Select/Select';
 import './CheckoutPage.css';
 
+// The server names a problem "customer.email" or "address.pincode". These are the form's field names.
+const SERVER_FIELD_NAMES: Record<string, FieldName> = {
+  'customer.name': 'name',
+  'customer.email': 'email',
+  'customer.phone': 'phone',
+  'address.line': 'address',
+  'address.city': 'city',
+  'address.state': 'state',
+  'address.pincode': 'pincode',
+};
+
 export default function CheckoutPage() {
   const quantities = useCartStore((state) => state.quantities);
   const promoCode = useCartStore((state) => state.promoCode);
   const clearCart = useCartStore((state) => state.clearCart);
-  const addOrder = useOrderStore((state) => state.addOrder);
+  const user = useAuthStore((state) => state.user);
+  const loadOrders = useOrderStore((state) => state.loadOrders);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<'idle' | 'placing' | 'failed'>('idle');
+  const [failureMessage, setFailureMessage] = useState<string | undefined>();
   const [completed, setCompleted] = useState<CompletedOrder | null>(null);
 
   // After the order is confirmed, move focus to the page title so it is announced
@@ -85,45 +99,64 @@ export default function CheckoutPage() {
     }
 
     setStatus('placing');
-    const result = await submitOrder();
+    setFailureMessage(undefined);
 
-    if (!result.ok) {
+    try {
+      // The server saves the order and works out the total from its own prices
+      const order = await apiRequest<SavedOrder>('/api/orders', {
+        method: 'POST',
+        body: {
+          customer: {
+            name: values.name.trim(),
+            email: values.email.trim(),
+            phone: values.phone.trim(),
+          },
+          address: {
+            line: values.address.trim(),
+            city: values.city.trim(),
+            state: values.state,
+            pincode: values.pincode.trim(),
+          },
+          items: lines.map(({ product, quantity }) => ({ productId: product.id, quantity })),
+          payment: values.payment,
+          promoCode,
+        },
+      });
+
+      setCompleted({
+        orderNumber: order.orderNumber,
+        name: values.name.trim(),
+        email: values.email.trim(),
+        phone: values.phone.trim(),
+        addressLines: order.addressLines,
+        itemCount,
+        total: order.total,
+        payment: values.payment,
+      });
+      clearCart();
+      setStatus('idle');
+
+      // Signed-in people see the new order under My orders
+      if (user) void loadOrders();
+    } catch (error) {
+      setStatus('idle');
+
+      // The server found a problem with single fields: show them where they belong
+      if (error instanceof ApiError && error.fields) {
+        const serverErrors: FormErrors = {};
+        for (const [key, message] of Object.entries(error.fields)) {
+          const field = SERVER_FIELD_NAMES[key];
+          if (field) serverErrors[field] = message;
+        }
+        if (Object.keys(serverErrors).length > 0) {
+          setErrors(serverErrors);
+          return;
+        }
+      }
+
+      setFailureMessage(error instanceof ApiError ? error.message : undefined);
       setStatus('failed');
-      return;
     }
-
-    const addressLines = [
-      values.address.trim(),
-      `${values.city.trim()}, ${values.state} ${values.pincode.trim()}`,
-    ];
-
-    setCompleted({
-      orderNumber: result.orderNumber,
-      name: values.name.trim(),
-      email: values.email.trim(),
-      phone: values.phone.trim(),
-      addressLines,
-      itemCount,
-      total,
-      payment: values.payment,
-    });
-
-    // Keep the order so it shows up under My orders
-    addOrder({
-      orderNumber: result.orderNumber,
-      placedAt: new Date().toISOString(),
-      items: lines.map(({ product, quantity }) => ({
-        name: product.name,
-        quantity,
-        price: product.price,
-      })),
-      total,
-      payment: values.payment,
-      addressLines,
-    });
-
-    clearCart();
-    setStatus('idle');
   };
 
   // ---------- Order confirmed ----------
@@ -158,7 +191,7 @@ export default function CheckoutPage() {
     );
   }
 
-  // ---------- Checkout form and order preview ----------
+  // ---------- Checkout form and order total ----------
   return (
     <div className="checkout-page">
       <PageHeading title="Checkout" subtitle="Check your details and place your order." />
@@ -216,11 +249,11 @@ export default function CheckoutPage() {
                   <input
                     {...control}
                     {...inputProps('phone')}
+                    placeholder="98765 43210"
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
                     className="form-control"
-                    placeholder="98765 43210"
                   />
                 )}
               </FormField>
@@ -280,19 +313,19 @@ export default function CheckoutPage() {
                   <input
                     {...control}
                     {...inputProps('pincode')}
+                    placeholder="400001"
                     type="text"
                     inputMode="numeric"
                     autoComplete="postal-code"
                     maxLength={6}
                     className="form-control"
-                    placeholder="400001"
                   />
                 )}
               </FormField>
             </div>
           </section>
 
-          {/* Payment method: the last card, so it lines up with the bottom of the order summary */}
+          {/* Payment method */}
           <PaymentSection onChange={(payment) => setValues({ ...values, payment })} />
         </form>
 
@@ -305,6 +338,7 @@ export default function CheckoutPage() {
           total={total}
           payment={values.payment}
           status={status}
+          failureMessage={failureMessage}
         />
       </div>
     </div>
