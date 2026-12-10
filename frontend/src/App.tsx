@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes } from 'react-router';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
 import PageSkeleton from './components/Skeleton/PageSkeleton';
+import { useProductStore } from './store/productStore';
 import ScrollToTop from './components/ScrollToTop/ScrollToTop';
 import HomePage from './pages/HomePage/HomePage';
 import './App.css';
@@ -18,6 +19,10 @@ const ContactPage = lazy(() => import('./pages/ContactPage/ContactPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
 
 export default function App() {
+  // Load the products from the server once, when the website starts
+  useEffect(() => {
+    void useProductStore.getState().loadProducts();
+  }, []);
   return (
     <div className="app-shell">
       <ScrollToTop />

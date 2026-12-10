@@ -123,3 +123,16 @@
     grid-column: auto;
   }
 }
+
+/* The sign-in card shown to people who are not signed in */
+.checkout-page__signin {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.checkout-page__signin-note {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem; /* 15px */
+  text-align: center;
+}

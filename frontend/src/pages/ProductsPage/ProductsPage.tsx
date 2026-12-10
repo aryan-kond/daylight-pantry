@@ -1,15 +1,12 @@
-import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { PRODUCTS, type Product } from '../../data/products';
+import type { Product } from '../../data/products';
+import { useProductStore } from '../../store/productStore';
 import { DELIVERY_FEE, FREE_DELIVERY_FROM } from '../../utils/cartPricing';
 import { formatPrice } from '../../utils/formatPrice';
 import PageHeading from '../../components/PageHeading/PageHeading';
 import ProductGrid from '../../components/ProductGrid/ProductGrid';
 import ProductGridSkeleton from '../../components/Skeleton/ProductGridSkeleton';
 import './ProductsPage.css';
-
-// DEMO: the products are local files, so loading is simulated, once per visit, to show the skeleton
-let productsSeen = false;
 
 // Every search word must appear in the product name, category, description or net weight
 function matchesSearch(product: Product, query: string): boolean {
@@ -25,25 +22,21 @@ export default function ProductsPage() {
   const [searchParams] = useSearchParams();
   const query = (searchParams.get('q') ?? '').trim();
 
-  const [loading, setLoading] = useState(!productsSeen);
+  const products = useProductStore((state) => state.products);
+  const status = useProductStore((state) => state.status);
+  const error = useProductStore((state) => state.error);
+  const loadProducts = useProductStore((state) => state.loadProducts);
 
-  useEffect(() => {
-    if (!loading) return;
-    const timer = setTimeout(() => {
-      productsSeen = true;
-      setLoading(false);
-    }, 700);
-    return () => clearTimeout(timer);
-  }, [loading]);
-
-  const results = query ? PRODUCTS.filter((product) => matchesSearch(product, query)) : PRODUCTS;
+  const results = query ? products.filter((product) => matchesSearch(product, query)) : products;
   const countLabel = `${results.length} ${results.length === 1 ? 'product' : 'products'}`;
 
   return (
     <div className="products-page">
       <PageHeading
         title={query ? 'Search results' : 'Products'}
-        subtitle={loading ? undefined : query ? `${countLabel} for “${query}”` : countLabel}
+        subtitle={
+          status === 'ready' ? (query ? `${countLabel} for “${query}”` : countLabel) : undefined
+        }
       >
         <p className="products-page__info">
           Delivery is {formatPrice(DELIVERY_FEE)}, and free on orders from{' '}
@@ -56,8 +49,15 @@ export default function ProductsPage() {
         )}
       </PageHeading>
 
-      {loading ? (
+      {status === 'loading' ? (
         <ProductGridSkeleton count={8} />
+      ) : status === 'error' ? (
+        <div className="products-page__empty">
+          <p className="products-page__empty-text">{error}</p>
+          <button type="button" className="button-primary" onClick={() => void loadProducts()}>
+            Try again
+          </button>
+        </div>
       ) : results.length > 0 ? (
         <ProductGrid products={results} columns={4} />
       ) : (

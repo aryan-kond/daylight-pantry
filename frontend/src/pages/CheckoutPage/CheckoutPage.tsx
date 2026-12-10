@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { ApiError, apiRequest } from '../../api/client';
-import { PRODUCTS } from '../../data/products';
+import { useProductStore } from '../../store/productStore';
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
 import { useOrderStore, type SavedOrder } from '../../store/orderStore';
@@ -16,6 +16,7 @@ import {
   type FormErrors,
   type FormValues,
 } from '../../utils/checkoutValidation';
+import AuthCard from '../../components/AuthCard/AuthCard';
 import CheckoutSummary from '../../components/CheckoutSummary/CheckoutSummary';
 import FormField from '../../components/FormField/FormField';
 import Notice from '../../components/Notice/Notice';
@@ -46,7 +47,13 @@ export default function CheckoutPage() {
   const loadOrders = useOrderStore((state) => state.loadOrders);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
+
+  const [values, setValues] = useState<FormValues>(() => ({
+    ...EMPTY_VALUES,
+    name: user?.name ?? '',
+    email: user?.email ?? '',
+  }));
+
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<'idle' | 'placing' | 'failed'>('idle');
   const [failureMessage, setFailureMessage] = useState<string | undefined>();
@@ -58,10 +65,14 @@ export default function CheckoutPage() {
   }, [completed]);
 
   // Products in the cart and the same totals the cart page shows
-  const lines = PRODUCTS.filter((product) => (quantities[product.id] ?? 0) > 0).map((product) => ({
-    product,
-    quantity: quantities[product.id],
-  }));
+  const products = useProductStore((state) => state.products);
+  const lines = products
+    .filter((product) => (quantities[product.id] ?? 0) > 0)
+    .map((product) => ({
+      product,
+      quantity: quantities[product.id],
+    }));
+
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
   const discountRate = promoCode ? (PROMO_CODES[promoCode] ?? 0) : 0;
@@ -72,6 +83,7 @@ export default function CheckoutPage() {
   const updateField = (field: FieldName, value: string) => {
     const next = { ...values, [field]: value };
     setValues(next);
+
     // Messages only appear after the order button was pressed. Once one is showing,
     // it is re-checked as the person types, so it disappears as soon as the field is fixed.
     if (errors[field]) {
@@ -93,6 +105,7 @@ export default function CheckoutPage() {
     const found = validateAll(values);
     setErrors(found);
     const firstInvalid = FIELD_ORDER.find((field) => found[field]);
+
     if (firstInvalid) {
       document.getElementById(`checkout-${firstInvalid}`)?.focus();
       return;
@@ -133,6 +146,7 @@ export default function CheckoutPage() {
         total: order.total,
         payment: values.payment,
       });
+
       clearCart();
       setStatus('idle');
 
@@ -144,10 +158,12 @@ export default function CheckoutPage() {
       // The server found a problem with single fields: show them where they belong
       if (error instanceof ApiError && error.fields) {
         const serverErrors: FormErrors = {};
+
         for (const [key, message] of Object.entries(error.fields)) {
           const field = SERVER_FIELD_NAMES[key];
           if (field) serverErrors[field] = message;
         }
+
         if (Object.keys(serverErrors).length > 0) {
           setErrors(serverErrors);
           return;
@@ -162,6 +178,7 @@ export default function CheckoutPage() {
   // ---------- Order confirmed ----------
   if (completed) {
     const firstName = completed.name.split(' ')[0];
+
     return (
       <div className="checkout-page">
         <PageHeading
@@ -191,6 +208,24 @@ export default function CheckoutPage() {
     );
   }
 
+  // ---------- Not signed in: orders are for signed-in people only ----------
+  if (!user) {
+    return (
+      <div className="checkout-page">
+        <PageHeading
+          title="Checkout"
+          subtitle="Sign in or create an account to place your order."
+        />
+        <div className="checkout-page__signin">
+          <AuthCard />
+          <p className="checkout-page__signin-note">
+            Your cart is saved. It will be here when you are signed in.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   // ---------- Checkout form and order total ----------
   return (
     <div className="checkout-page">
@@ -214,6 +249,7 @@ export default function CheckoutPage() {
             <p className="checkout-card__intro">
               We use these to reach you about your order. All fields are required.
             </p>
+
             <div className="checkout-card__grid">
               <FormField
                 id="checkout-name"
@@ -266,6 +302,7 @@ export default function CheckoutPage() {
               Delivery address
             </h2>
             <p className="checkout-card__intro">Where should we deliver your order?</p>
+
             <div className="checkout-card__grid">
               <FormField
                 id="checkout-address"

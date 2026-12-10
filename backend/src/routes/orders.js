@@ -1,13 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { pool } from "../db.js";
-import {
-  HttpError,
-  asyncHandler,
-  optionalAuth,
-  parse,
-  requireAuth,
-} from "../middleware.js";
+import { HttpError, asyncHandler, parse, requireAuth } from "../middleware.js";
 import { calculateTotals } from "../pricing.js";
 import { emailSchema, phoneSchema } from "../validation.js";
 
@@ -67,7 +61,7 @@ function toApiOrder(order, items) {
 // POST /api/orders  (works with or without a login token)
 router.post(
   "/",
-  optionalAuth,
+  requireAuth,
   asyncHandler(async (req, res) => {
     const input = parse(orderSchema, req.body);
 
@@ -129,7 +123,7 @@ router.post(
          ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
          returning *`,
         [
-          req.user?.id ?? null,
+          req.user.id,
           input.customer.name,
           input.customer.email,
           input.customer.phone,

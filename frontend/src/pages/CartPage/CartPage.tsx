@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Trash2 } from 'lucide-react';
-import { PRODUCTS, type Product } from '../../data/products';
+import type { Product } from '../../data/products';
+import { useProductStore } from '../../store/productStore';
 import { useCartStore } from '../../store/cartStore';
 import CartItem from '../../components/CartItem/CartItem';
 import OrderSummary from '../../components/OrderSummary/OrderSummary';
@@ -25,10 +26,13 @@ export default function CartPage() {
   const [message, setMessage] = useState('');
 
   // Products in the cart, in catalogue order
-  const lines = PRODUCTS.filter((product) => (quantities[product.id] ?? 0) > 0).map((product) => ({
-    product,
-    quantity: quantities[product.id],
-  }));
+  const products = useProductStore((state) => state.products);
+  const lines = products
+    .filter((product) => (quantities[product.id] ?? 0) > 0)
+    .map((product) => ({
+      product,
+      quantity: quantities[product.id],
+    }));
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
 
