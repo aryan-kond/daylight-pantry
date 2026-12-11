@@ -1,0 +1,273 @@
+.search-bar {
+  position: relative;
+}
+
+/* Room on the right for the filter button and the orange search button */
+.site-header__search-input.search-bar__input {
+  padding-right: 84px;
+}
+
+/* ---------- Filter button, inside the field, left of the orange search button ---------- */
+
+.search-bar__filter-button {
+  position: absolute;
+  top: 50%;
+  right: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color var(--duration-state) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .search-bar__filter-button:hover {
+    background: var(--color-surface-soft);
+  }
+}
+
+.search-bar__filter-button[aria-expanded='true'] {
+  background: var(--color-surface-soft);
+}
+
+/* How many filters are on */
+.search-bar__badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--color-text-primary);
+  border-radius: var(--radius-pill);
+  color: #ffffff;
+  font-size: 0.6875rem; /* 11px */
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- Suggestions and the filter panel ----------
+   Phones: they open inside the search card. Desktop: they float under the bar. */
+
+.search-bar__dropdown,
+.search-bar__panel {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 1024px) {
+  .search-bar__dropdown,
+  .search-bar__panel {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + var(--space-2));
+    margin-top: 0;
+    padding: var(--space-3);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-overlay);
+    box-shadow: var(--shadow-overlay);
+    animation: search-bar-in var(--duration-state) var(--ease-standard);
+  }
+
+  .search-bar__dropdown {
+    right: 0;
+    left: 0;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .search-bar__panel {
+    right: 0;
+    width: 360px;
+    padding: var(--space-4);
+  }
+}
+
+@keyframes search-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-bar__dropdown,
+  .search-bar__panel {
+    animation: none;
+  }
+}
+
+/* ---------- Suggestion rows ---------- */
+
+.search-bar__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.search-bar__option--active {
+  background: var(--color-surface-soft);
+}
+
+.search-bar__thumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  background: var(--color-surface-soft);
+  border-radius: 50%;
+}
+
+.search-bar__option-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.search-bar__option-name {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-bar__option-meta {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px */
+}
+
+.search-bar__option-price {
+  flex: none;
+  padding-right: var(--space-2);
+  color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 600;
+}
+
+/* "See all results for ..." */
+.search-bar__option--all {
+  margin-top: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-pill) var(--radius-pill);
+  color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 600;
+}
+
+.search-bar__empty {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem; /* 15px */
+}
+
+/* ---------- Popular searches and the filter panel ---------- */
+
+.search-bar__popular {
+  padding: var(--space-1);
+}
+
+.search-bar__label {
+  display: block;
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-primary);
+  font-size: 0.875rem; /* 14px */
+  font-weight: 600;
+}
+
+.search-bar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A pill; with a check and a black border when chosen */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 var(--space-4);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--duration-state) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .filter-chip:hover {
+    border-color: var(--color-text-primary);
+  }
+}
+
+.filter-chip[aria-pressed='true'] {
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 1px var(--color-text-primary);
+  font-weight: 600;
+}
+
+.search-bar__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.search-bar__panel-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1.0625rem; /* 17px */
+  font-weight: 600;
+}
+
+.search-bar__clear {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-input); /* shapes the keyboard focus ring */
+  color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.search-bar__section + .search-bar__section {
+  margin-top: var(--space-4);
+}
+
+.search-bar__slider {
+  display: block;
+  width: 100%;
+  margin: var(--space-2) 0 0;
+  accent-color: var(--color-text-primary);
+  cursor: pointer;
+}

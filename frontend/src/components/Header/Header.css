@@ -357,7 +357,7 @@
     grid-area: search;
     display: block;
     position: static;
-    width: 260px;
+    width: 320px;
     padding: 0;
     background: none;
     border: 0;
@@ -378,31 +378,4 @@
 /* Phone search card: a taller field and quick searches */
 .site-header__search--open .site-header__search-input {
   height: 48px;
-}
-
-.site-header__suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-header__suggestion {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-primary);
-  font-size: 0.9375rem; /* 15px */
-  font-weight: 500;
-}
-
-@media (min-width: 1024px) {
-  .site-header__suggestions {
-    display: none;
-  }
 }

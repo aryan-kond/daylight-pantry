@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink } from 'react-router';
 import { Menu, Search, ShoppingCart, X } from 'lucide-react';
 import logoFull from '../../assets/logo-full.svg';
 import logoMark from '../../assets/logo-mark.svg';
 import { selectCartCount, useCartStore } from '../../store/cartStore';
 import AccountMenu from '../AccountMenu/AccountMenu';
+import SearchBar from '../SearchBar/SearchBar';
 import './Header.css';
 
 const NAV_ITEMS = [
@@ -14,27 +15,17 @@ const NAV_ITEMS = [
   { label: 'Contact', to: '/contact', end: false },
 ];
 
-// Quick searches shown in the phone search card
-const SUGGESTIONS = ['Granola', 'Oat bar', 'Almonds', 'Peanut butter', 'Trail mix'];
-
 export default function Header() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const cartCount = useCartStore(selectCartCount);
 
   const rowRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchToggleRef = useRef<HTMLButtonElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // On phones the menu and the search each open as a card under the header
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const anyOpen = menuOpen || searchOpen;
-
-  // The field shows the current search (?q=). Its key changes with it, so the text
-  // resets when the search changes from outside, for example "Clear search".
-  const urlQuery = searchParams.get('q') ?? '';
 
   // Escape or a click outside the header closes the open card
   useEffect(() => {
@@ -60,29 +51,6 @@ export default function Header() {
       document.removeEventListener('pointerdown', onPointerDown);
     };
   }, [anyOpen, menuOpen]);
-
-  // Opening the search card puts the cursor in the field
-  useEffect(() => {
-    if (searchOpen) searchInputRef.current?.focus();
-  }, [searchOpen]);
-
-  // Manual search: runs on Enter or on the magnifier button
-  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const value = new FormData(event.currentTarget).get('q');
-    const trimmed = typeof value === 'string' ? value.trim() : '';
-
-    if (!trimmed) {
-      // An empty search on the results page clears the results
-      if (urlQuery) navigate('/products');
-      else searchInputRef.current?.focus();
-      return;
-    }
-
-    setMenuOpen(false);
-    setSearchOpen(false);
-    navigate(`/products?q=${encodeURIComponent(trimmed)}`);
-  };
 
   const cartLabel = `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`;
 
@@ -130,47 +98,13 @@ export default function Header() {
           </ul>
         </nav>
 
-        <form
+        {/* Phones: a card under the header. Desktop: always in the row. */}
+        <div
           id="site-search"
-          role="search"
           className={`site-header__search ${searchOpen ? 'site-header__search--open' : ''}`}
-          onSubmit={handleSearch}
         >
-          <div className="site-header__search-field">
-            <label htmlFor="header-search" className="sr-only">
-              Search products
-            </label>
-            <input
-              key={urlQuery}
-              ref={searchInputRef}
-              id="header-search"
-              name="q"
-              type="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              placeholder="Search products"
-              className="site-header__search-input"
-              defaultValue={urlQuery}
-            />
-            <button type="submit" className="site-header__search-button" aria-label="Search">
-              <Search size={18} aria-hidden="true" />
-            </button>
-          </div>
-
-          <ul className="site-header__suggestions" aria-label="Popular searches">
-            {SUGGESTIONS.map((word) => (
-              <li key={word}>
-                <Link
-                  to={`/products?q=${encodeURIComponent(word)}`}
-                  className="site-header__suggestion"
-                  onClick={() => setSearchOpen(false)}
-                >
-                  {word}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </form>
+          <SearchBar focusNow={searchOpen} onDone={() => setSearchOpen(false)} />
+        </div>
 
         <div className="site-header__actions">
           {/* Phones only: opens the search card */}
