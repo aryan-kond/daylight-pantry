@@ -11,7 +11,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search } from 'lucide-react';
 import type { Product } from '../../data/products';
 import { useProductStore } from '../../store/productStore';
 import { formatPrice } from '../../utils/formatPrice';
@@ -27,6 +27,7 @@ import {
 } from '../../utils/productFilters';
 import CheckIcon from '../CheckIcon/CheckIcon';
 import Select from '../Select/Select';
+import FilterIcon from './FilterIcon';
 import './SearchBar.css';
 
 const POPULAR = ['Granola', 'Oat bar', 'Almonds', 'Peanut butter', 'Trail mix'];
@@ -250,7 +251,7 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
               setSuggestOpen(false);
             }}
           >
-            <SlidersHorizontal size={16} aria-hidden="true" />
+            <FilterIcon size={18} aria-hidden="true" />
             {activeCount > 0 && (
               <span className="search-bar__badge tabular" aria-hidden="true">
                 {activeCount}

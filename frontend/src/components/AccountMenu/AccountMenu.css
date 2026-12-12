@@ -4,12 +4,8 @@
   display: contents;
 }
 
-/* A pill instead of a circle: the icon and a small arrow */
-.site-header__icon-link.account-menu__trigger {
-  width: auto;
-  gap: 6px;
-  padding: 0 12px 0 14px;
-  border-radius: var(--radius-pill);
+.account-menu__trigger {
+  padding: 0;
   cursor: pointer;
 }
 
@@ -17,11 +13,6 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1;
-}
-
-.account-menu__chevron {
-  color: var(--color-text-secondary);
-  transition: transform var(--duration-state) var(--ease-standard);
 }
 
 .account-menu__trigger[aria-expanded='true'] .account-menu__chevron {
@@ -91,7 +82,7 @@
   margin: 2px 0 0;
   color: var(--color-text-primary);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 400;
   overflow-wrap: anywhere;
 }
 
@@ -140,4 +131,9 @@
 
 .account-menu__panel .auth-card__fields {
   margin-top: var(--space-4);
+}
+
+/* Only the Sign out icon is red. The words stay dark, and nothing changes on hover. */
+.account-menu__signout-icon {
+  color: var(--color-negative);
 }

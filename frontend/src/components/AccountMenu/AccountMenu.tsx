@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent } from 'react';
-import { ChevronDown, History, LogOut, UserRound } from 'lucide-react';
+import { History, LogOut, UserRound } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import AuthCard from '../AuthCard/AuthCard';
 import OrdersDrawer from '../OrdersDrawer/OrdersDrawer';
@@ -70,7 +70,7 @@ export default function AccountMenu() {
         <button
           ref={triggerRef}
           type="button"
-          className="site-header__icon-link account-menu__trigger"
+          className="site-header__icon-link icon-fill account-menu__trigger"
           aria-label={user ? `Account, signed in as ${user.name}` : 'Account, sign in'}
           aria-haspopup="dialog"
           aria-expanded={open}
@@ -82,9 +82,8 @@ export default function AccountMenu() {
               {initial}
             </span>
           ) : (
-            <UserRound size={18} aria-hidden="true" />
+            <UserRound size={20} aria-hidden="true" />
           )}
-          <ChevronDown size={16} className="account-menu__chevron" aria-hidden="true" />
         </button>
 
         {open && (
@@ -113,7 +112,7 @@ export default function AccountMenu() {
                     View order history
                   </button>
                   <button type="button" className="account-menu__link" onClick={handleSignOut}>
-                    <LogOut size={16} aria-hidden="true" />
+                    <LogOut size={16} className="account-menu__signout-icon" aria-hidden="true" />
                     Sign out
                   </button>
                 </div>
