@@ -1,0 +1,142 @@
+/* Final touches. The ":root" in front of each selector makes sure these rules win. */
+
+/* ---------- Thin, clean borders ----------
+   Hover: a thin dark border. Focus: the same thin border plus a faint soft glow.
+   No second hard line on top of the border any more. */
+:root .form-control:focus-visible,
+:root .select__trigger:focus-visible,
+:root .select__trigger[aria-expanded='true'],
+:root .promo__input:focus-visible,
+:root .site-header__search-input:focus,
+:root .site-header__search-input:focus-visible {
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 3px rgb(24 36 58 / 0.08);
+  outline: none;
+}
+
+:root .form-control[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 3px rgb(196 71 71 / 0.16);
+}
+
+/* Chosen chips and payment options: one thin border, no second ring */
+:root .filter-chip[aria-pressed='true'] {
+  border-color: var(--color-text-primary);
+  box-shadow: none;
+}
+
+:root .pm-option--selected,
+:root .pm-option--selected:hover {
+  border-color: var(--color-text-primary);
+  box-shadow: 0 6px 16px rgb(24 36 58 / 0.06);
+}
+
+/* Round icon buttons and steppers: a crisp 1px line instead of 1.5px */
+:root .site-header__icon-link,
+:root .site-header__menu-button,
+:root .quantity-stepper,
+:root .product-card__stepper {
+  border-width: 1px;
+}
+
+/* ---------- Payment options: a radio button on the right ---------- */
+:root .pm-option__indicator {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  background: var(--color-canvas);
+  border: 1px solid #94a3b8;
+  color: transparent;
+}
+
+:root .pm-option__indicator::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: var(--color-text-primary);
+  border-radius: 50%;
+  transform: scale(0);
+  transition: transform var(--duration-state) var(--ease-standard);
+}
+
+:root .pm-option--selected .pm-option__indicator {
+  background: var(--color-canvas);
+  border-color: var(--color-text-primary);
+}
+
+:root .pm-option--selected .pm-option__indicator::after {
+  transform: scale(1);
+}
+
+/* ---------- Confirmed status and confirmation pages: a green tick, dark words ---------- */
+:root .order__status {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+:root .order__tick,
+:root .order-confirmation__tick,
+:root .contact-sent__tick {
+  color: var(--color-positive);
+}
+
+:root .order-confirmation__status,
+:root .contact-sent__title {
+  color: var(--color-text-primary);
+}
+
+/* ---------- The My orders drawer close button: just the X, no circle ---------- */
+:root .orders-drawer__close {
+  background: none;
+  border: 0;
+}
+
+@media (hover: hover) {
+  :root .orders-drawer__close:hover {
+    background: var(--color-surface-soft);
+  }
+}
+
+/* ---------- Small text links are underlined, with no hover effect ---------- */
+:root .site-footer__link,
+:root .site-footer__link:hover,
+:root .article-page__back,
+:root .article-page__back:hover {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:root .site-footer__link,
+:root .site-footer__link:hover {
+  color: var(--footer-muted);
+}
+
+:root .article-page__back,
+:root .article-page__back:hover {
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Cart: Remove and Clear cart are underlined, with no hover effect ---------- */
+:root .cart-item__remove,
+:root .cart-list__action {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* No side padding, so "Remove" ends exactly under the price */
+:root .cart-item__remove,
+:root .cart-item__remove:hover {
+  margin-right: 0;
+  padding: 6px 0;
+  background: none;
+  color: var(--color-text-secondary);
+}
+
+:root .cart-list__action:hover {
+  color: var(--color-text-secondary);
+}
+
+:root .cart-list__action--danger,
+:root .cart-list__action--danger:hover {
+  color: var(--color-negative);
+}

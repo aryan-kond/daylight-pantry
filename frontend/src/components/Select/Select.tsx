@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import CheckIcon from '../CheckIcon/CheckIcon';
 import './Select.css';
 
 type SelectProps = {
@@ -164,7 +165,7 @@ export default function Select({
                 onClick={() => choose(index)}
               >
                 <span>{option}</span>
-                {selected && <Check size={16} aria-hidden="true" />}
+                {selected && <CheckIcon size={18} />}
               </li>
             );
           })}

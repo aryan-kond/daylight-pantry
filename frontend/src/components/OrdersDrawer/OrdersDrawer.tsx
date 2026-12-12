@@ -1,7 +1,8 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
-import { CheckCircle2, ChevronDown, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
+import CheckIcon from '../CheckIcon/CheckIcon';
 import { useOrderStore } from '../../store/orderStore';
 import { formatPrice } from '../../utils/formatPrice';
 import './OrdersDrawer.css';
@@ -138,7 +139,7 @@ export default function OrdersDrawer({ open, onClose }: OrdersDrawerProps) {
                           </span>
                         </span>
                         <span className="order__status">
-                          <CheckCircle2 size={16} aria-hidden="true" />
+                          <CheckIcon size={18} className="order__tick" />
                           Confirmed
                         </span>
                         <span className="order__total tabular">{formatPrice(order.total)}</span>

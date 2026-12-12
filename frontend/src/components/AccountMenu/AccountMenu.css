@@ -4,8 +4,12 @@
   display: contents;
 }
 
-.account-menu__trigger {
-  padding: 0;
+/* A pill instead of a circle: the icon and a small arrow */
+.site-header__icon-link.account-menu__trigger {
+  width: auto;
+  gap: 6px;
+  padding: 0 12px 0 14px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 
@@ -13,6 +17,15 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1;
+}
+
+.account-menu__chevron {
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-state) var(--ease-standard);
+}
+
+.account-menu__trigger[aria-expanded='true'] .account-menu__chevron {
+  transform: rotate(180deg);
 }
 
 /* ---------- The panel ---------- */
@@ -24,6 +37,7 @@
   right: 0;
   left: 0;
   max-height: calc(100dvh - 120px);
+  padding: var(--space-6);
   overflow-y: auto;
   background: var(--color-canvas);
   border: 1px solid var(--color-border);
@@ -46,93 +60,70 @@
 @media (min-width: 1024px) {
   .account-menu__panel {
     left: auto;
-    width: 380px;
+    width: 340px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .account-menu__panel {
+  .account-menu__panel,
+  .account-menu__chevron {
     animation: none;
+    transition: none;
   }
 }
 
-/* ---------- Header: dark circle, title, subtitle and a close button ---------- */
+/* ---------- Signed in: name, email, and two plain links ---------- */
 
-.account-menu__header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
-  background: var(--color-surface-soft);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.account-menu__badge {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  background: var(--color-text-primary);
-  border-radius: 50%;
-  color: #ffffff;
-  font-size: 1.25rem; /* 20px */
-  font-weight: 600;
-}
-
-.account-menu__heading {
-  flex: 1;
-  min-width: 0;
-}
-
-.account-menu__title {
+.account-menu__details {
   margin: 0;
-  overflow: hidden;
-  color: var(--color-text-primary);
-  font-size: 1.125rem; /* 18px */
-  font-weight: 600;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.account-menu__subtitle {
-  margin: 2px 0 0;
-  overflow: hidden;
+.account-menu__details > div + div {
+  margin-top: var(--space-4);
+}
+
+.account-menu__details dt {
   color: var(--color-text-secondary);
-  font-size: 0.875rem; /* 14px */
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.8125rem; /* 13px */
 }
 
-.account-menu__close {
-  flex: none;
+.account-menu__details dd {
+  margin: 2px 0 0;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.account-menu__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Underlined, with an icon, and no hover effect */
+.account-menu__link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
+  gap: 8px;
   padding: 0;
-  background: var(--color-canvas);
-  border: 1.5px solid var(--color-text-primary);
-  border-radius: 50%;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-input); /* shapes the keyboard focus ring */
   color: var(--color-text-primary);
+  font-size: 0.9375rem; /* 15px */
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
-  transition: background-color var(--duration-state) var(--ease-standard);
 }
 
-.account-menu__close:hover {
-  background: var(--color-surface-soft);
-}
+/* ---------- Signed out: the sign-in card, without its own frame, title or intro ---------- */
 
-.account-menu__content {
-  padding: var(--space-6);
-}
-
-/* ---------- Sign in and create account, inside the panel ----------
-   The form is the same one as before. Here it loses its own card, and its heading
-   and intro, because the header and the Sign in / Create account switch already say what this is. */
 .account-menu__panel .auth-card {
   max-width: none;
   padding: 0;
@@ -149,48 +140,4 @@
 
 .account-menu__panel .auth-card__fields {
   margin-top: var(--space-4);
-}
-
-/* ---------- Signed in: My orders and Sign out ---------- */
-
-.account-menu__orders {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 48px;
-  margin-bottom: var(--space-3);
-  padding: 0 var(--space-4);
-  background: var(--color-canvas);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-primary);
-  font-size: 1rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--duration-state) var(--ease-standard);
-}
-
-.account-menu__orders:hover {
-  border-color: var(--color-text-primary);
-}
-
-.account-menu__orders-label {
-  flex: 1;
-}
-
-.account-menu__orders-count {
-  min-width: 24px;
-  padding: 2px 8px;
-  background: var(--color-text-primary);
-  border-radius: var(--radius-pill);
-  color: #ffffff;
-  font-size: 0.8125rem; /* 13px */
-  line-height: 1.4;
-  text-align: center;
-}
-
-.account-menu__signout {
-  width: 100%;
 }

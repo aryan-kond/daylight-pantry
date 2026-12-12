@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Banknote, Check, CreditCard, Landmark } from 'lucide-react';
+import { Banknote, CreditCard, Landmark } from 'lucide-react';
 import type { PaymentMethod } from '../../utils/checkoutValidation';
 import { AmazonPayLogo, GooglePayLogo, PaytmLogo, PhonePeLogo } from './PaymentLogos';
 import './PaymentSection.css';
@@ -119,9 +119,7 @@ export default function PaymentSection({ onChange }: PaymentSectionProps) {
                       <span className="pm-option__name">{option.name}</span>
                       {option.note && <span className="pm-option__note">{option.note}</span>}
                     </span>
-                    <span className="pm-option__indicator" aria-hidden="true">
-                      <Check size={14} strokeWidth={3} />
-                    </span>
+                    <span className="pm-option__indicator" aria-hidden="true" />
                   </label>
                 );
               })}

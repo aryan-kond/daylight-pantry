@@ -8,6 +8,7 @@ import '@fontsource/source-sans-3/700.css';
 import './styles/global.css';
 import './styles/at-sign.css';
 import App from './App';
+import './styles/overrides.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

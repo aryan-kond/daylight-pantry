@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { CheckCircle2 } from 'lucide-react';
+import CheckIcon from '../CheckIcon/CheckIcon';
 import type { PaymentMethod } from '../../utils/checkoutValidation';
 import { formatPrice } from '../../utils/formatPrice';
 import './OrderConfirmation.css';
@@ -25,9 +25,7 @@ export default function OrderConfirmation({ order }: OrderConfirmationProps) {
 
   return (
     <section className="order-confirmation" aria-labelledby="order-confirmation-status">
-      <span className="order-confirmation__badge">
-        <CheckCircle2 size={30} aria-hidden="true" />
-      </span>
+      <CheckIcon size={52} className="order-confirmation__tick" />
       <h2 id="order-confirmation-status" className="order-confirmation__status">
         Order confirmed
       </h2>

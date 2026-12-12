@@ -1,34 +1,21 @@
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent } from 'react';
-import { ChevronRight, Package, UserRound, X } from 'lucide-react';
+import { ChevronDown, History, LogOut, UserRound } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
-import { useOrderStore } from '../../store/orderStore';
 import AuthCard from '../AuthCard/AuthCard';
 import OrdersDrawer from '../OrdersDrawer/OrdersDrawer';
 import './AccountMenu.css';
 
-/** The person icon in the header. It opens a panel to sign in or create an account,
- *  or, when signed in, to see the name and email, open My orders and sign out. */
+/** The account button in the header, with a small arrow. It opens a simple panel:
+ *  sign in or create an account, or, when signed in, your name, email, order history and Sign out. */
 export default function AccountMenu() {
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
-  const orderCount = useOrderStore((state) => state.orders.length);
-  const loadOrders = useOrderStore((state) => state.loadOrders);
 
   const [open, setOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-
-  // When someone is signed in, their orders are loaded so the My orders count is right
-  useEffect(() => {
-    if (user) void loadOrders();
-  }, [user, loadOrders]);
-
-  const closePanel = () => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  };
 
   // Close when the person clicks elsewhere, or presses Escape
   useEffect(() => {
@@ -70,7 +57,8 @@ export default function AccountMenu() {
 
   const handleSignOut = () => {
     signOut();
-    closePanel();
+    setOpen(false);
+    triggerRef.current?.focus();
   };
 
   const initial = user ? user.name.trim().charAt(0).toUpperCase() : '';
@@ -78,11 +66,11 @@ export default function AccountMenu() {
   return (
     <>
       <div className="account-menu" ref={wrapperRef} onBlur={handleBlur}>
-        {/* Same round button as the cart icon. When signed in it shows your first initial. */}
+        {/* A pill: the person icon (or your initial) and a small arrow. Press it again to close. */}
         <button
           ref={triggerRef}
           type="button"
-          className="site-header__icon-link icon-fill account-menu__trigger"
+          className="site-header__icon-link account-menu__trigger"
           aria-label={user ? `Account, signed in as ${user.name}` : 'Account, sign in'}
           aria-haspopup="dialog"
           aria-expanded={open}
@@ -94,8 +82,9 @@ export default function AccountMenu() {
               {initial}
             </span>
           ) : (
-            <UserRound size={20} aria-hidden="true" />
+            <UserRound size={18} aria-hidden="true" />
           )}
+          <ChevronDown size={16} className="account-menu__chevron" aria-hidden="true" />
         </button>
 
         {open && (
@@ -105,50 +94,33 @@ export default function AccountMenu() {
             role="dialog"
             aria-label={user ? 'Your account' : 'Sign in or create an account'}
           >
-            <header className="account-menu__header">
-              <span className="account-menu__badge" aria-hidden="true">
-                {user ? initial : <UserRound size={22} />}
-              </span>
-              <div className="account-menu__heading">
-                <p className="account-menu__title">{user ? user.name : 'Welcome'}</p>
-                <p className="account-menu__subtitle">
-                  {user ? user.email : 'Sign in or create an account'}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="account-menu__close"
-                aria-label="Close"
-                onClick={closePanel}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </header>
+            {user ? (
+              <>
+                <dl className="account-menu__details">
+                  <div>
+                    <dt>Name</dt>
+                    <dd>{user.name}</dd>
+                  </div>
+                  <div>
+                    <dt>Signed in as</dt>
+                    <dd>{user.email}</dd>
+                  </div>
+                </dl>
 
-            <div className="account-menu__content">
-              {user ? (
-                <>
-                  <button type="button" className="account-menu__orders" onClick={openOrders}>
-                    <Package size={18} aria-hidden="true" />
-                    <span className="account-menu__orders-label">My orders</span>
-                    {orderCount > 0 && (
-                      <span className="account-menu__orders-count">{orderCount}</span>
-                    )}
-                    <ChevronRight size={18} aria-hidden="true" />
+                <div className="account-menu__actions">
+                  <button type="button" className="account-menu__link" onClick={openOrders}>
+                    <History size={16} aria-hidden="true" />
+                    View order history
                   </button>
-
-                  <button
-                    type="button"
-                    className="button-secondary account-menu__signout"
-                    onClick={handleSignOut}
-                  >
+                  <button type="button" className="account-menu__link" onClick={handleSignOut}>
+                    <LogOut size={16} aria-hidden="true" />
                     Sign out
                   </button>
-                </>
-              ) : (
-                <AuthCard />
-              )}
-            </div>
+                </div>
+              </>
+            ) : (
+              <AuthCard />
+            )}
           </div>
         )}
       </div>

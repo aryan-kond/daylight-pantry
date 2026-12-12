@@ -1,0 +1,77 @@
+.check-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+/* The tick draws itself and pops a little (0.6 seconds, like the original) */
+.check-icon svg {
+  animation: check-pop 0.6s ease-in-out;
+}
+
+.check-icon path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: check-draw 0.6s ease-in-out;
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+    opacity: 0.5;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes check-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+/* The same animation under a second name, so it can start again on hover */
+@keyframes check-draw-again {
+  from {
+    stroke-dashoffset: 24;
+    opacity: 0.5;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes check-pop-again {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+@media (hover: hover) {
+  .check-icon:hover svg {
+    animation-name: check-pop-again;
+  }
+
+  .check-icon:hover path {
+    animation-name: check-draw-again;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check-icon svg,
+  .check-icon path {
+    animation: none;
+  }
+}

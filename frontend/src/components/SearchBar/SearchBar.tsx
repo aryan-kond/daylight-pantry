@@ -6,11 +6,12 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { Check, Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import type { Product } from '../../data/products';
 import { useProductStore } from '../../store/productStore';
 import { formatPrice } from '../../utils/formatPrice';
@@ -24,6 +25,7 @@ import {
   writeFilters,
   type Filters,
 } from '../../utils/productFilters';
+import CheckIcon from '../CheckIcon/CheckIcon';
 import Select from '../Select/Select';
 import './SearchBar.css';
 
@@ -51,8 +53,13 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
     [onProducts, searchParams],
   );
 
+  const range = useMemo(() => priceRange(products), [products]);
+  const maxValue = filters.max ?? range.max;
+
   const [text, setText] = useState(filters.q);
   const [syncedQuery, setSyncedQuery] = useState(filters.q);
+  const [priceDraft, setPriceDraft] = useState(maxValue);
+  const [syncedMax, setSyncedMax] = useState(maxValue);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -60,10 +67,14 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // If the address changes from outside (for example "Clear search"), the field follows
+  // If the address changes from outside (for example "Clear search"), the field and slider follow
   if (filters.q !== syncedQuery) {
     setSyncedQuery(filters.q);
     if (filters.q !== text.trim()) setText(filters.q);
+  }
+  if (maxValue !== syncedMax) {
+    setSyncedMax(maxValue);
+    setPriceDraft(maxValue);
   }
 
   const query = text.trim();
@@ -75,10 +86,10 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
     () => Array.from(new Set(products.map((product) => product.category))),
     [products],
   );
-  const range = useMemo(() => priceRange(products), [products]);
-  const maxValue = filters.max ?? range.max;
   const activeCount = countActiveFilters(filters);
   const sortLabel = SORT_OPTIONS.find((option) => option.key === filters.sort)?.label ?? 'Featured';
+  const fill =
+    range.max > range.min ? ((priceDraft - range.min) / (range.max - range.min)) * 100 : 100;
 
   // Changes some of the filters and shows the Products page with them
   const pushFilters = useCallback(
@@ -99,6 +110,16 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
     const timer = setTimeout(() => pushFilters({ q: next }), 250);
     return () => clearTimeout(timer);
   }, [text, onProducts, filters.q, pushFilters]);
+
+  // The price slider moves freely. The results follow shortly after it rests, so it stays smooth.
+  useEffect(() => {
+    if (priceDraft === maxValue) return;
+    const timer = setTimeout(
+      () => pushFilters({ max: priceDraft >= range.max ? null : priceDraft }),
+      200,
+    );
+    return () => clearTimeout(timer);
+  }, [priceDraft, maxValue, range.max, pushFilters]);
 
   // The phone search card puts the cursor in the field when it opens
   useEffect(() => {
@@ -144,6 +165,7 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
     onDone?.();
   };
 
+  // Pressing Enter (or "search" on a phone keyboard) still works
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     goSearch(text);
@@ -189,6 +211,7 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
     <div className="search-bar" ref={rootRef}>
       <form role="search" onSubmit={handleSubmit}>
         <div className="site-header__search-field">
+          <Search size={18} className="search-bar__icon" aria-hidden="true" />
           <label htmlFor={`${baseId}-input`} className="sr-only">
             Search products
           </label>
@@ -233,10 +256,6 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
                 {activeCount}
               </span>
             )}
-          </button>
-
-          <button type="submit" className="site-header__search-button" aria-label="Search">
-            <Search size={18} aria-hidden="true" />
           </button>
         </div>
       </form>
@@ -286,13 +305,9 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
                   id={`${baseId}-option-${matches.length}`}
                   role="option"
                   aria-selected={activeIndex === matches.length}
-                  className={`search-bar__option search-bar__option--all ${
-                    activeIndex === matches.length ? 'search-bar__option--active' : ''
-                  }`}
-                  onMouseEnter={() => setActiveIndex(matches.length)}
+                  className="search-bar__option search-bar__option--all"
                   onClick={() => goSearch(query)}
                 >
-                  <Search size={16} aria-hidden="true" />
                   <span>See all results for “{query}”</span>
                 </div>
               )}
@@ -351,7 +366,7 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
                     aria-pressed={selected}
                     onClick={() => toggleCategory(category)}
                   >
-                    {selected && <Check size={14} aria-hidden="true" />}
+                    {selected && <CheckIcon size={16} />}
                     {category}
                   </button>
                 );
@@ -361,7 +376,7 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
 
           <div className="search-bar__section">
             <label htmlFor={`${baseId}-price`} className="search-bar__label">
-              Price up to <span className="tabular">{formatPrice(maxValue)}</span>
+              Price up to <span className="tabular">{formatPrice(priceDraft)}</span>
             </label>
             <input
               id={`${baseId}-price`}
@@ -369,12 +384,10 @@ export default function SearchBar({ focusNow = false, onDone }: SearchBarProps) 
               min={range.min}
               max={range.max}
               step={10}
-              value={maxValue}
+              value={priceDraft}
               className="search-bar__slider"
-              onChange={(event) => {
-                const value = Number(event.target.value);
-                pushFilters({ max: value >= range.max ? null : value });
-              }}
+              style={{ '--fill': `${fill}%` } as CSSProperties}
+              onChange={(event) => setPriceDraft(Number(event.target.value))}
             />
           </div>
 

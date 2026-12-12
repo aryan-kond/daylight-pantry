@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Mail, MapPin, Phone, Send } from 'lucide-react';
+import CheckIcon from '../../components/CheckIcon/CheckIcon';
 import { CONTACT } from '../../data/contact';
 import { apiRequest } from '../../api/client';
 import FormField from '../../components/FormField/FormField';
@@ -212,9 +213,7 @@ export default function ContactPage() {
         {/* Message sent */}
         {status === 'sent' ? (
           <section className="contact-card contact-sent" aria-labelledby="contact-sent-title">
-            <span className="contact-sent__badge">
-              <CheckCircle2 size={30} aria-hidden="true" />
-            </span>
+            <CheckIcon size={52} className="contact-sent__tick" />
             <h2
               id="contact-sent-title"
               ref={sentHeadingRef}
